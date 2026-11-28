@@ -115,7 +115,13 @@ export default function SimpleHome() {
                     <span className={`pill ${state === 'done' ? 'ok' : state === 'part' ? 'warn' : ''}`}>{state === 'done' ? 'Done' : state === 'part' ? 'Picking' : 'Not picked'}</span>
                   </header>
                   <div className="sh-ids">{r.pick_uid ? <span className="mono">{r.pick_uid}</span> : null}{r.job_id ? <span>JOB {r.job_id}</span> : null}</div>
-                  <div className="sh-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc} aria-label="Picked"><i style={{ width: `${pc}%` }} /></div>
+                  <div className="sh-ring" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc} aria-label="Picked">
+                    <svg viewBox="0 0 100 100" aria-hidden>
+                      <circle cx="50" cy="50" r="40" className="sh-ring-bg" />
+                      {pc > 0 && <circle cx="50" cy="50" r="40" className="sh-ring-fg" pathLength={100} strokeDasharray={`${pc} 100`} transform="rotate(-90 50 50)" />}
+                    </svg>
+                    <span><b>{pc}%</b><small>picked</small></span>
+                  </div>
                   <div className="sh-nums">
                     <span><small>Lines</small><b>{fmt(r.lines)}</b></span>
                     <span><small>Plan QTY</small><b>{fmt(qty, 2)}</b></span>

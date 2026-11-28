@@ -2259,3 +2259,172 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 .page.sp-page { width: 100%; max-width: 860px; margin-inline: auto; }
 /* the portal has few pages: no section sub-menu under the links */
 .side .side-sub { display: none; }
+
+/* =====================================================================================================================
+   MAS Plan Portal — "Glassy" theme (portal-3): warm, dark frosted glass over a soft blurred room light,
+   white glass edges, pill navigation, a black feature tile, white pill buttons and colour gradient cards.
+   Scoped to <html class="gd"> so it wins over the light / dark tokens above. Portal only.
+   ===================================================================================================================== */
+html.gd.gd.gd {
+  color-scheme: dark;
+  --bg: #241d19; --panel: rgba(255, 245, 235, .07); --panel-2: rgba(255, 245, 235, .085);
+  --ink: #f6f1ec; --ink-2: rgba(246, 241, 236, .74); --ink-3: rgba(246, 241, 236, .52);
+  --line: rgba(255, 245, 235, .11); --line-strong: rgba(255, 245, 235, .2);
+  --accent: #f6f1ec; --accent-ink: #1b1613; --accent-soft: rgba(255, 245, 235, .14);
+  --lime: rgba(255, 245, 235, .17); --lime-ink: #ffffff;
+  --ok: #7fe0a8; --ok-soft: rgba(80, 200, 130, .16); --warn: #f5c56b; --warn-soft: rgba(240, 180, 70, .16); --bad: #ff8d84; --bad-soft: rgba(255, 100, 90, .16);
+  --glass: rgba(255, 245, 235, .065); --glass-2: rgba(255, 245, 235, .09); --glass-line: rgba(255, 245, 235, .09);
+  --glass-edge: rgba(255, 250, 245, .2); --glass-rim: rgba(255, 245, 235, .1);
+  --glass-shade: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 20px 40px -24px rgba(0, 0, 0, .6);
+  --glow-1: rgba(150, 118, 92, .55); --glow-2: rgba(110, 86, 68, .5); --glow-3: rgba(190, 150, 110, .28);
+  --shadow: 0 18px 40px -20px rgba(0, 0, 0, .7);
+  --blur: saturate(140%) blur(26px);
+  --r: 22px;
+  --font-sans: "Inter", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Inter", "IBM Plex Sans", system-ui, sans-serif;
+  --font-cond: "Inter", "IBM Plex Sans", system-ui, sans-serif;
+}
+/* the room behind the glass: warm brown light, softly out of focus */
+html.gd body { background: #211a16; }
+html.gd body::before {
+  background:
+    radial-gradient(42vmax 34vmax at 14% 12%, rgba(176, 140, 108, .55), transparent 68%),
+    radial-gradient(36vmax 30vmax at 88% 10%, rgba(120, 96, 78, .6), transparent 70%),
+    radial-gradient(46vmax 36vmax at 74% 92%, rgba(150, 112, 80, .42), transparent 70%),
+    radial-gradient(30vmax 26vmax at 6% 86%, rgba(96, 74, 60, .55), transparent 72%),
+    linear-gradient(160deg, #3a2f28 0%, #2a221d 50%, #1c1613 100%);
+  filter: blur(30px);
+}
+html.gd body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, .45)); }
+
+/* the side rail and the main window are two panes of glass */
+html.gd .side { background: rgba(255, 245, 235, .07) !important; border: 1px solid var(--glass-rim) !important; border-top-color: var(--glass-edge) !important;
+  border-radius: 26px; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--glass-shade); }
+html.gd .main { margin: 10px 10px 10px 12px; border-radius: 28px; background: rgba(60, 48, 41, .42); border: 1px solid var(--glass-rim); border-top-color: var(--glass-edge);
+  -webkit-backdrop-filter: saturate(130%) blur(34px); backdrop-filter: saturate(130%) blur(34px); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .75); overflow: clip; }
+html.gd .bar { background: transparent !important; border: 0 !important; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.gd .bar-in { padding-block: 14px 8px; }
+html.gd .crumb { padding: 7px 16px; border-radius: 999px; background: var(--glass-2); border: 1px solid var(--glass-rim); }
+html.gd .bar .theme-toggle { display: none; }
+html.gd .ver-badge { border-color: var(--glass-rim); color: var(--ink-3); }
+html.gd .site-foot { background: transparent; border-top: 1px solid var(--glass-line); }
+
+/* menu: the open page is a light glass pill */
+html.gd .side-nav a { color: var(--ink-2); }
+html.gd .side-nav a.on { color: #fff; }
+html.gd .side-pill { background: rgba(255, 245, 235, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 8px 20px -12px rgba(0, 0, 0, .6); }
+html.gd .side-min-btn, html.gd .side-out, html.gd .side-burger { border-color: var(--glass-rim); border-radius: 999px; }
+
+/* surfaces */
+html.gd .card, html.gd .kpi { border-radius: var(--r); }
+html.gd .card:hover { box-shadow: var(--glass-shade); }
+html.gd .page-head h1, html.gd h1 { font-family: var(--font-head); font-weight: 600; letter-spacing: -.02em; }
+html.gd .card h2 { font-weight: 600; letter-spacing: -.01em; }
+
+/* buttons: glass pills; the main action is a white pill */
+html.gd .btn { border-radius: 999px; background: var(--glass-2); border: 1px solid var(--glass-rim); color: var(--ink); box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset; }
+html.gd .btn:hover { border-color: var(--line-strong); background: rgba(255, 245, 235, .14); }
+html.gd .btn.primary { background: #f6f1ec; color: #1b1613; border-color: #f6f1ec; text-shadow: none; box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .7); }
+html.gd .btn.primary:hover { background: #ffffff; filter: none; }
+html.gd .btn.primary[aria-busy="true"]::after { border-color: #1b1613 transparent #1b1613 transparent; }
+
+/* fields */
+html.gd input:not([type=checkbox]):not([type=radio]):not([type=file]), html.gd select, html.gd textarea {
+  background: rgba(255, 245, 235, .07); color: var(--ink); border: 1px solid var(--glass-rim); border-radius: 12px; }
+html.gd select option { background: #2b2420; color: var(--ink); }
+html.gd input:focus, html.gd select:focus { border-color: rgba(255, 245, 235, .35); outline: none; }
+
+/* tables, notices, pills */
+html.gd .tbl th { background: rgba(30, 24, 21, .85); color: var(--ink-2); }
+html.gd .tbl td { border-color: var(--glass-line); }
+html.gd .notice { border-radius: 14px; }
+html.gd .notice.ok { background: var(--ok-soft); color: var(--ok); }
+html.gd .notice.bad { background: var(--bad-soft); color: var(--bad); }
+html.gd .notice.warn { background: var(--warn-soft); color: var(--warn); }
+html.gd .pill { background: rgba(255, 255, 255, .12); color: #fff; border: 1px solid rgba(255, 255, 255, .16); }
+html.gd .sp-more { border-top-color: var(--glass-line); }
+
+/* KPI rows: the first one is the black feature tile */
+html.gd .sh-total span, html.gd .rr-kpis div, html.gd .pu-kpis div { background: var(--glass-2); border: 1px solid var(--glass-rim); border-radius: 18px; padding: 12px 16px; }
+html.gd .sh-total span:first-child, html.gd .rr-kpis div:first-child, html.gd .pu-kpis div:first-child { background: rgba(14, 11, 10, .88); border-color: rgba(255, 255, 255, .06); }
+html.gd .sh-total b, html.gd .rr-kpis b { font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; }
+
+/* Home: the two jobs as colour cards */
+html.gd .sh-act { border-radius: 22px; color: #fff; border: 1px solid rgba(255, 255, 255, .12); padding: 22px; min-height: 92px;
+  background: linear-gradient(150deg, #7a52e0 0%, #3b2580 55%, #1b1430 100%); box-shadow: 0 20px 40px -24px rgba(0, 0, 0, .8); }
+html.gd .sh-act.primary { background: linear-gradient(150deg, #e59a24 0%, #9a5a10 50%, #2a1a0c 100%); color: #fff; }
+html.gd .sh-act:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, .3); }
+html.gd .sh-ico { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .2); border-radius: 50%; }
+
+/* Picks of the day: colour gradient cards with a ring gauge */
+html.gd .sh-pick { --c1: #e59a24; --c2: #7a4a0c; position: relative; overflow: hidden; color: #fff; border: 1px solid rgba(255, 255, 255, .12); border-radius: 22px; padding: 16px;
+  background: linear-gradient(180deg, var(--c1) 0%, var(--c2) 46%, #141010 100%); box-shadow: 0 22px 40px -26px rgba(0, 0, 0, .9); transition: transform .2s ease, box-shadow .2s ease; }
+html.gd .sh-pick:hover { transform: translateY(-4px); box-shadow: 0 28px 50px -26px rgba(0, 0, 0, .95); }
+html.gd .sh-pick:nth-child(7n+2) { --c1: #7a52e0; --c2: #36217a; }
+html.gd .sh-pick:nth-child(7n+3) { --c1: #d9364c; --c2: #6e1422; }
+html.gd .sh-pick:nth-child(7n+4) { --c1: #5fb52a; --c2: #26520f; }
+html.gd .sh-pick:nth-child(7n+5) { --c1: #18a59a; --c2: #0b4f4a; }
+html.gd .sh-pick:nth-child(7n+6) { --c1: #c9357f; --c2: #5e1239; }
+html.gd .sh-pick:nth-child(7n+7) { --c1: #2f6fe0; --c2: #142f6e; }
+html.gd .sh-pick header b { color: #fff; }
+html.gd .sh-ids { color: rgba(255, 255, 255, .75); }
+html.gd .sh-nums small, html.gd .sh-pick footer { color: rgba(255, 255, 255, .62) !important; }
+html.gd .sh-pick.done, html.gd .sh-pick.part { border-left-width: 1px; }
+html.gd .sh-bar { display: none; }
+.sh-ring { position: relative; width: 112px; height: 112px; margin: 4px auto 2px; display: grid; place-items: center; }
+.sh-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sh-ring circle { fill: none; stroke-width: 9; }
+.sh-ring-bg { stroke: rgba(255, 255, 255, .16); }
+.sh-ring-fg { stroke: #fff6c8; stroke-linecap: round; transition: stroke-dasharray .8s cubic-bezier(.2, .8, .2, 1); }
+.sh-ring span { display: grid; text-align: center; line-height: 1.1; }
+.sh-ring b { font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
+.sh-ring small { font-size: 11px; opacity: .7; }
+html:not(.gd) .sh-ring-fg { stroke: var(--accent); }
+html:not(.gd) .sh-ring-bg { stroke: var(--panel-2); }
+html.gd .sh-pick.done .sh-ring-fg { stroke: #b8ffd0; }
+
+/* Upload: the step numbers and the drop zone */
+html.gd .sp-n { background: #f6f1ec; color: #1b1613; }
+html.gd .pu-drop { border: 1.5px dashed rgba(255, 245, 235, .28); background: rgba(255, 245, 235, .04); border-radius: 20px; }
+html.gd .pu-drop:hover { border-color: rgba(255, 245, 235, .6); background: rgba(255, 245, 235, .07); }
+html.gd .pu-drop.has { border-style: solid; border-color: rgba(127, 224, 168, .6); }
+html.gd .sp-tick { background: rgba(127, 224, 168, .16); border: 1px solid rgba(127, 224, 168, .4); }
+html.gd .sp-go { padding: 15px; font-size: 1.05rem; }
+
+/* sign-in page and the in-page OK / Cancel box */
+html.gd .ask-dlg, html.gd .modal { background: rgba(44, 36, 31, .92) !important; border: 1px solid var(--glass-rim); border-radius: 22px; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+
+@media (max-width: 900px) { html.gd .main { margin: 0; border-radius: 0; border: 0; } }
+@media (prefers-reduced-motion: reduce) { html.gd .sh-pick, html.gd .sh-act { transition: none; } }
+/* one blur only (the main pane): a second blur inside it paints a white halo round each card in Chrome */
+html.gd .main .card, html.gd .main .kpi, html.gd .main .bar, html.gd .main .btn, html.gd .main .chip, html.gd .main .notice, html.gd .main .drop, html.gd .site-foot { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.gd .main .card { background: rgba(255, 245, 235, .06) !important; }
+html.gd input:not([type=checkbox]):not([type=radio]):not([type=file]), html.gd select { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+html.gd .sh-daynav input, html.gd .rr-bar input, html.gd .rr-bar select { min-height: 34px; padding: 5px 10px; }
+html.gd .view-user select { min-height: 32px; padding: 4px 10px; }
+/* the earlier soft "neumorphic" layer: its light shadows become quiet dark glass shadows here */
+html.gd.gd.gd {
+  --neu: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 18px 36px -22px rgba(0, 0, 0, .7);
+  --neu-sm: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 6px 14px -8px rgba(0, 0, 0, .6);
+  --neu-in: inset 0 1px 2px rgba(0, 0, 0, .35);
+  --glass-shade: var(--neu); --shadow: var(--neu);
+  --grad: linear-gradient(180deg, #fbf8f5, #e9e2dc); --lime-2: #e9e2dc;
+}
+html.gd .card, html.gd .kpi, html.gd .glance, html.gd .drop, html.gd .modal, html.gd .site-foot, html.gd .pd-tile, html.gd .pc-card { border-color: var(--glass-rim) !important; }
+html.gd .site-foot { box-shadow: none !important; border-width: 1px 0 0 !important; border-radius: 0; background: transparent !important; }
+html.gd .main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html.gd .main select { background: rgba(255, 245, 235, .07); border: 1px solid var(--glass-rim); }
+html.gd .nav a.on, html.gd .seg button.on, html.gd .seg button[aria-checked="true"], html.gd .tt-thumb { color: #1b1613; text-shadow: none; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .6); }
+html.gd .seg { background: rgba(255, 245, 235, .07); }
+html.gd .btn.primary { background: #f6f1ec; color: #1b1613; box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .7); }
+html.gd .btn:disabled { opacity: .4; }
+html.gd .side-user > i { background: linear-gradient(150deg, #e59a24, #9a5a10); }
+/* sign-in: the same warm room and glass card */
+html.gd .login-wrap { background: transparent; }
+html.gd .login { background: rgba(60, 48, 41, .55) !important; border: 1px solid var(--glass-rim) !important; border-top-color: var(--glass-edge) !important;
+  -webkit-backdrop-filter: saturate(130%) blur(30px); backdrop-filter: saturate(130%) blur(30px); --panel: rgba(255, 245, 235, .07); --panel-2: rgba(255, 245, 235, .05); }
+html.gd .login input { background: rgba(255, 245, 235, .07) !important; border: 1px solid var(--glass-rim) !important; box-shadow: none !important; }
+html.gd .login-div button { background: rgba(255, 245, 235, .06); border-color: var(--glass-rim); }
+html.gd .login-div button.on { background: #f6f1ec; color: #1b1613; }
+html.gd .login-div button.on small { color: rgba(27, 22, 19, .7); }
+html.gd .tether-socket { background: rgba(0, 0, 0, .3); }

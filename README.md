@@ -13,6 +13,10 @@ Plan upload and dashboard for the **MAS Automate Pick System**. It is a separate
 
 The reports (ZMMBE, ZINSR, ZCOMENT VIEW, Korber, ZROLLMGT), picking and the other pages are in the main system. Links to those pages open the main system.
 
+## Look
+
+The portal uses its own **Glassy** theme (dark frosted glass over a warm background, colour gradient Pick cards with a ring gauge). It is set by `class="gd"` on `<html>` in `app/layout.tsx` and the last part of `app/globals.css`; remove that class to get the main system's look back.
+
 ## Setup
 
 1. Create a new GitHub repo (for example `mas-plan-portal`) and upload these files. Upload the files themselves, not the zip.
