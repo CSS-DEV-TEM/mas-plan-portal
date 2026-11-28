@@ -6,9 +6,10 @@ Plan upload and dashboard for the **MAS Automate Pick System**. It is a separate
 
 | Page | What |
 |---|---|
-| **Dashboard** (`/`) | Day plan dashboard. Choose the day and the Pick. It shows the **Plant summary** in **Simple** cards and **All columns**, the same as the main system. |
-| **Plan upload** (`/plan/`) | 1. Choose the day and the plant.<br>2. Choose **New Pick** (the next Pick No, with a Pick ID and an optional JOB ID) or an existing Pick, whose plan is replaced.<br>3. Choose the Plan format file and look at the preview: lines, QTY, Remarks, the Pick column, warnings.<br>4. For an existing Pick, **Check** shows the change without saving anything.<br>5. **Upload** saves the plan.<br>A **Pick** column (1, 2, …) puts each line into that Pick of the same day and plant. |
-| **Remark report** (`/report/`) | Choose a date range and a plan **Remark**. For each line it shows Plan QTY, picked by Pick all matched (auto) and manual, rolls and balance, plus the pallets picked outside the system. The report downloads as Excel. |
+| **Home** (`/`) | Two big buttons (Upload a plan, Remark report) and the **Picks of the day**: one card per Pick with Pick ID, lines, Plan QTY, picked, balance and a progress bar. Use ◀ ▶ to change the day. |
+| **Upload a plan** (`/plan/`) | 1. Choose the Plan file (the plant is filled from the file when it has one plant).<br>2. Check the day and the plant.<br>3. Press **Upload plan**: a new Pick is made and the result shows its Pick ID.<br>**More options** (closed by default): JOB ID, replace the plan of an existing Pick, Check first, and the first rows of the file. A **Pick** column (1, 2, …) still puts each line into that Pick. |
+| **Remark report** (`/report/`) | Choose the dates and a Remark, then **Download Excel**. The details by remark / plant are under a closed section. |
+| **Detailed dashboard** (`/full/`) | The full Day plan dashboard (Plant summary in Simple cards and All columns), linked at the bottom of Home. |
 
 The reports (ZMMBE, ZINSR, ZCOMENT VIEW, Korber, ZROLLMGT), picking and the other pages are in the main system. Links to those pages open the main system.
 

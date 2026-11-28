@@ -10,7 +10,6 @@ function Report() {
   const { toast } = useShell();
   return (
     <main className="page anim">
-      <div className="page-head"><div><h1>Remark report</h1></div></div>
       <RemarkReport toast={toast} />
     </main>
   );

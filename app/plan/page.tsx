@@ -73,6 +73,11 @@ function PlanUpload() {
       });
       if (!out.length) throw new Error(`${f.name}: no Plan format sheet found (SO, LI, Item Code, QTY).`);
       setSheets(out); setSi(0);
+      // simple: fill the plant from the file when it has only one (it can still be changed). The day is not taken from the
+      // file's Date column (that can be another date) — a different date only shows a warning.
+      const first = out[0];
+      const ps = Array.from(new Set(first.rows.map((r) => String(r.plant ?? '').trim().toUpperCase()).filter(Boolean)));
+      if (ps.length === 1 && plants.some((x) => x.code.toUpperCase() === ps[0])) setPlant(ps[0]);
     } catch (e) { setErr(e instanceof Error ? e.message : 'Could not read the file.'); }
   };
   const sh = sheets[si];
@@ -127,83 +132,94 @@ function PlanUpload() {
     finally { setBusy(''); }
   };
   const pickTitle = (r: PickRound) => `${plantName(r.plant)} · Pick ${r.round}${r.pick_uid ? ` · ${r.pick_uid}` : ''}${r.job_id ? ` · JOB ${r.job_id}` : ''}`;
+  const reset = () => { setDone(null); setFile(null); setSheets([]); setPreview(null); setErr(''); setTarget('new'); setJob(''); };
+  const otherDates = stats ? stats.dates.filter(([d]) => d !== day) : [];
 
   if (!canEdit) return <main className="page"><div className="notice warn">A Viewer cannot upload a plan.</div></main>;
-  return (
-    <main className="page anim">
-      <div className="page-head"><div><h1>Plan upload</h1><p className="muted" style={{ margin: 0 }}>Upload the Plan format: a Pick is made for the day and plant, and its lines go to the MAS Automate Pick System.</p></div></div>
 
-      <section className="card" aria-labelledby="pu-1">
-        <h2 id="pu-1">1 · Day, plant and Pick</h2>
+  // after the upload: one clear result
+  if (done) return (
+    <main className="page anim sp-page">
+      <section className="card sp-done" aria-live="polite">
+        <div className="sp-tick" aria-hidden>✓</div>
+        <h1>Plan uploaded</h1>
+        {done.uid && <p className="sp-uid">Pick ID <b className="mono">{done.uid}</b>{done.job ? <> · JOB {done.job}</> : null}</p>}
+        <ul className="sp-parts">{done.parts.map((x) => <li key={x}>{x}</li>)}</ul>
+        <p className="muted small">Next: upload the reports (ZMMBE, ZINSR, Korber, ZROLLMGT) for this Pick in the main system{MAIN_URL ? <> — <a href={`${MAIN_URL}/upload/`} target="_blank" rel="noreferrer">open Uploads ↗</a></> : ''}.</p>
+        <div className="sp-acts">
+          <button className="btn" onClick={reset}>Upload another plan</button>
+          <Link className="btn primary" href="/">Go to Home</Link>
+        </div>
+      </section>
+    </main>
+  );
+
+  return (
+    <main className="page anim sp-page">
+      <div className="page-head"><div><h1>Upload a plan</h1><p className="muted" style={{ margin: 0 }}>Three steps: choose the file, check the day and plant, press Upload.</p></div></div>
+
+      <section className="card sp-step" aria-labelledby="sp-1">
+        <h2 id="sp-1"><span className="sp-n">1</span>Choose the Plan file</h2>
+        <label className={`pu-drop${file ? ' has' : ''}`}>
+          <input type="file" accept=".xlsx,.xls,.xlsm,.csv" onChange={(e) => { const f = e.target.files?.[0]; if (f) void read(f); e.target.value = ''; }} />
+          <b>{file ? `📄 ${file.name}` : 'Click here to choose the Plan file'}</b>
+          <span className="muted small">{file ? 'Click to choose another file' : 'Excel in the Plan format (SO, LI, Item Code, QTY …)'}</span>
+        </label>
+        {err && <div className="notice bad">{err}</div>}
+        {sheets.length > 1 && <label className="pu-row">Sheet<select value={si} onChange={(e) => { setSi(Number(e.target.value)); setPreview(null); }}>{sheets.map((s, i) => <option key={s.name} value={i}>{s.name} · {fmt(s.usable)} lines</option>)}</select></label>}
+        {sh && stats && (sh.missing.length ? <div className="notice bad">This file is missing columns: {sh.missing.join(', ')}</div> : (
+          <div className="notice ok sp-sum">✓ <b>{fmt(sh.usable)} lines</b> · Plan QTY <b>{fmt(stats.qty, 2)}</b>{stats.rm.some(([k]) => k !== '(no remark)') ? <> · Remarks: {stats.rm.filter(([k]) => k !== '(no remark)').slice(0, 3).map(([k]) => k).join(', ')}</> : null}
+            {sh.rows.length - sh.usable > 0 && <span className="muted"> · {fmt(sh.rows.length - sh.usable)} empty rows skipped</span>}</div>
+        ))}
+      </section>
+
+      <section className="card sp-step" aria-labelledby="sp-2">
+        <h2 id="sp-2"><span className="sp-n">2</span>Check the day and plant</h2>
         <div className="pu-row">
           <label>Day<input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
           <label>Plant
             <select value={plant} onChange={(e) => setPlant(e.target.value)}>
-              <option value="">Plant…</option>
+              <option value="">Choose the plant…</option>
               {plants.map((p) => <option key={p.code} value={p.code.toUpperCase()}>{p.name ? `${p.name} (${p.code})` : p.code}</option>)}
             </select>
           </label>
-          <label className="pu-wide">Pick
-            <select value={target} onChange={(e) => { setTarget(e.target.value); setPreview(null); }}>
-              <option value="new">+ New Pick (next Pick No{plant ? ` of ${plantName(plant)}` : ''})</option>
-              {mine.map((r) => <option key={r.id} value={r.id}>Replace the plan of {pickTitle(r)} · {fmt(r.lines)} lines</option>)}
-            </select>
-          </label>
-          <label>JOB ID (optional)<input value={job} maxLength={60} onChange={(e) => setJob(e.target.value)} placeholder="JOB-123" /></label>
         </div>
+        {otherDates.length > 0 && <div className="notice warn">The file has other dates: {otherDates.map(([d, n]) => `${fmtDate(d)} (${n} lines)`).join(', ')}. The Pick will be for {fmtDate(day)}.</div>}
+        {sh && sh.map.how !== 'header' && <div className="notice warn">No header row found in the file — check the rows under “More options”.</div>}
       </section>
 
-      <section className="card" aria-labelledby="pu-2">
-        <h2 id="pu-2">2 · Plan file</h2>
-        <label className="pu-drop">
-          <input type="file" accept=".xlsx,.xls,.xlsm,.csv" onChange={(e) => { const f = e.target.files?.[0]; if (f) void read(f); e.target.value = ''; }} />
-          <b>{file ? file.name : 'Choose the Plan format file'}</b><span className="muted small">SO, LI, Item Code, Date, QTY, Plant, Remarks, Pick … (the main system&apos;s Plan format)</span>
-        </label>
-        {err && <div className="notice bad">{err}</div>}
-        {sheets.length > 1 && <label className="pu-row">Sheet<select value={si} onChange={(e) => { setSi(Number(e.target.value)); setPreview(null); }}>{sheets.map((s, i) => <option key={s.name} value={i}>{s.name} · {fmt(s.usable)} lines</option>)}</select></label>}
-        {sh && stats && <>
-          <div className="pu-kpis">
-            <div><small>Lines</small><b>{fmt(sh.usable)}</b><small>{sh.rows.length - sh.usable ? `${fmt(sh.rows.length - sh.usable)} rows skipped` : 'all rows usable'}</small></div>
-            <div><small>Plan QTY</small><b>{fmt(stats.qty, 2)}</b></div>
-            <div><small>Remarks</small><b>{fmt(stats.rm.filter(([k]) => k !== '(no remark)').length)}</b><small>{stats.rm.slice(0, 3).map(([k, n]) => `${k} ${n}`).join(' · ')}</small></div>
-            <div><small>Pick column</small><b>{stats.picks.length ? stats.picks.map(([n]) => n).join(', ') : '—'}</b><small>{stats.picks.length ? 'lines go to those Picks' : 'all lines to this Pick'}</small></div>
-          </div>
-          {sh.missing.length > 0 && <div className="notice bad">Columns not found: {sh.missing.join(', ')}</div>}
-          {sh.map.how !== 'header' && <div className="notice warn">No header row found — columns taken by position ({sh.map.how} layout). Check the preview.</div>}
-          {stats.dates.length > 0 && stats.dates.some(([d]) => d !== day) && <div className="notice warn">Dates in the file: {stats.dates.map(([d, n]) => `${fmtDate(d)} (${n})`).join(', ')} — the Pick is for {fmtDate(day)}.</div>}
-          <div className="table-wrap"><table className="tbl">
-            <thead><tr><th>SO</th><th>LI</th><th>Item</th><th>Date</th><th className="n">QTY</th><th>Plant</th><th>Remarks</th><th>Pick</th></tr></thead>
-            <tbody>{sh.rows.slice(0, 12).map((r, i) => <tr key={i}><td>{String(r.so ?? '')}</td><td>{String(r.li ?? '')}</td><td>{String(r.item ?? '')}</td><td>{dayOf(r.date)}</td><td className="n">{fmt(num(r.qty), 3)}</td><td>{String(r.plant ?? '')}</td><td>{String(r.remarks ?? '')}</td><td>{String(r.pick ?? '')}</td></tr>)}</tbody>
-          </table></div>
-          {sh.rows.length > 12 && <p className="muted small">… and {fmt(sh.rows.length - 12)} more rows</p>}
-        </>}
-      </section>
-
-      <section className="card" aria-labelledby="pu-3">
-        <h2 id="pu-3">3 · Check and upload</h2>
-        {preview && <div className="notice">Check: {fmt(preview.added ?? 0)} new lines, {fmt(preview.updated ?? 0)} updated, {fmt(preview.removed ?? 0)} removed, {fmt(preview.kept ?? 0)} kept.</div>}
-        {blocked && <p className="muted">{blocked}</p>}
-        <div className="pu-acts">
-          {target !== 'new' && <button className="btn" disabled={!!blocked || !!busy} onClick={() => void check()} aria-busy={busy === 'check' || undefined}>{busy === 'check' ? 'Checking…' : 'Check (nothing saved)'}</button>}
-          <button className="btn primary" disabled={!!blocked || !!busy} onClick={() => void upload()} aria-busy={busy === 'up' || undefined}>{busy === 'up' ? 'Uploading…' : target === 'new' ? `Create Pick & upload ${sh ? fmt(sh.usable) + ' lines' : ''}` : 'Replace the plan'}</button>
-        </div>
-        {done && (
-          <div className="notice ok pu-done">
-            <b>Plan saved{done.uid ? <> · Pick ID <span className="mono">{done.uid}</span></> : null}{done.job ? ` · JOB ${done.job}` : ''}</b>
-            <ul>{done.parts.map((x) => <li key={x}>{x}</li>)}</ul>
-            <span>Next: upload the reports (ZMMBE, ZINSR, ZCOMENT VIEW, Korber, ZROLLMGT) for this Pick in the main system{MAIN_URL ? <> — <a href={`${MAIN_URL}/upload/`} target="_blank" rel="noreferrer">open Uploads ↗</a></> : ''}. <Link href="/">See it on the Dashboard</Link>.</span>
-          </div>
+      <section className="card sp-step" aria-labelledby="sp-3">
+        <h2 id="sp-3"><span className="sp-n">3</span>Upload</h2>
+        {blocked ? <p className="muted">{blocked}</p> : (
+          <p className="sp-what">{target === 'new'
+            ? <>A <b>new Pick</b> will be made for <b>{plantName(plant)}</b> on <b>{fmtDate(day)}</b> with {fmt(sh!.usable)} lines.</>
+            : <>The plan of <b>{pickTitle(rounds.find((r) => r.id === target)!)}</b> will be <b>replaced</b> with {fmt(sh!.usable)} lines.</>}
+            {stats && stats.picks.length > 0 && <> The file’s Pick column sends lines to Pick {stats.picks.map(([n]) => n).join(', ')}.</>}</p>
         )}
-      </section>
+        {preview && <div className="notice">Check: {fmt(preview.added ?? 0)} new lines, {fmt(preview.updated ?? 0)} updated, {fmt(preview.removed ?? 0)} removed, {fmt(preview.kept ?? 0)} kept. Nothing was saved.</div>}
+        <button className="btn primary sp-go" disabled={!!blocked || !!busy} onClick={() => void upload()} aria-busy={busy === 'up' || undefined}>{busy === 'up' ? 'Uploading…' : target === 'new' ? 'Upload plan' : 'Replace the plan'}</button>
 
-      <section className="card" aria-labelledby="pu-4">
-        <h2 id="pu-4">Picks of {fmtDate(day)}</h2>
-        {!rounds.length ? <p className="muted">No Pick on this day yet.</p> : (
-          <div className="table-wrap"><table className="tbl">
-            <thead><tr><th>Pick</th><th>Pick ID</th><th>JOB ID</th><th className="n">Lines</th><th className="n">QTY</th><th>Plan uploaded</th><th>Reports</th></tr></thead>
-            <tbody>{rounds.map((r) => <tr key={r.id}><td>{plantName(r.plant)} · Pick {r.round}</td><td className="mono">{r.pick_uid ?? '—'}</td><td>{r.job_id ?? '—'}</td><td className="n">{fmt(r.lines)}</td><td className="n">{fmt(r.qty, 2)}</td><td>{r.src_at ? new Date(r.src_at).toLocaleString() : '—'}{r.created_by ? ` · ${r.created_by}` : ''}</td><td>{(r.reports || []).join(', ') || '—'}</td></tr>)}</tbody>
-          </table></div>
-        )}
+        <details className="sp-more">
+          <summary>More options</summary>
+          <div className="pu-row">
+            <label>JOB ID (optional)<input value={job} maxLength={60} onChange={(e) => setJob(e.target.value)} placeholder="JOB-123" /></label>
+            <label className="pu-wide">Put the plan in
+              <select value={target} onChange={(e) => { setTarget(e.target.value); setPreview(null); }}>
+                <option value="new">A new Pick (normal)</option>
+                {mine.map((r) => <option key={r.id} value={r.id}>Replace the plan of {pickTitle(r)} · {fmt(r.lines)} lines</option>)}
+              </select>
+            </label>
+          </div>
+          {target !== 'new' && <button className="btn" disabled={!!blocked || !!busy} onClick={() => void check()} aria-busy={busy === 'check' || undefined}>{busy === 'check' ? 'Checking…' : 'Check first (nothing saved)'}</button>}
+          {sh && <>
+            <p className="muted small" style={{ marginBottom: 4 }}>First rows of the file:</p>
+            <div className="table-wrap"><table className="tbl">
+              <thead><tr><th>SO</th><th>LI</th><th>Item</th><th>Date</th><th className="n">QTY</th><th>Plant</th><th>Remarks</th><th>Pick</th></tr></thead>
+              <tbody>{sh.rows.slice(0, 12).map((r, i) => <tr key={i}><td>{String(r.so ?? '')}</td><td>{String(r.li ?? '')}</td><td>{String(r.item ?? '')}</td><td>{dayOf(r.date)}</td><td className="n">{fmt(num(r.qty), 3)}</td><td>{String(r.plant ?? '')}</td><td>{String(r.remarks ?? '')}</td><td>{String(r.pick ?? '')}</td></tr>)}</tbody>
+            </table></div>
+            {sh.rows.length > 12 && <p className="muted small">… and {fmt(sh.rows.length - 12)} more rows</p>}
+          </>}
+        </details>
       </section>
     </main>
   );

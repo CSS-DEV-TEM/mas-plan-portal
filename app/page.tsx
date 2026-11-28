@@ -1,8 +1,8 @@
 'use client';
 import Shell from '@/components/Shell';
-import Dashboard from '@/components/Dashboard';
+import SimpleHome from '@/components/SimpleHome';
 
-/** Home: the Day plan dashboard (plans come per day, plant and Pick No). The week plan is no longer used. */
+/** MAS Plan Portal home: the simple view — the Picks of a day and the two main jobs (upload a plan, the Remark report) */
 export default function Page() {
-  return <Shell allowGuest><Dashboard planType="day" /></Shell>;
+  return <Shell><SimpleHome /></Shell>;
 }

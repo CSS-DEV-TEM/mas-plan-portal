@@ -203,8 +203,8 @@ export default function Shell({ children, admin, allowGuest }: { children: React
   // the week plan is retired: the home page is the day plan (Pick 1, 2 … per plant)
   // MAS Plan Portal: the dashboard and the plan upload (the rest is in the main system)
   const nav: NavItem[] = [
-    { href: '/', label: 'Dashboard', hint: 'plant summary simple all columns day pick' },
-    ...(guest || user.role === 'viewer' ? [] : [{ href: '/plan/', label: 'Plan upload', hint: 'upload plan format create pick' }]),
+    { href: '/', label: 'Home', hint: 'home picks of the day dashboard' },
+    ...(guest || user.role === 'viewer' ? [] : [{ href: '/plan/', label: 'Upload a plan', hint: 'upload plan format create pick' }]),
     ...(guest ? [] : [{ href: '/report/', label: 'Remark report', hint: 'remarks date range picks manual' }]),
     ...(MAIN_URL ? [{ href: '/dispatch/', label: 'Main system ↗', hint: 'MAS Automate Pick System' }] : []),
   ];
@@ -244,10 +244,7 @@ export default function Shell({ children, admin, allowGuest }: { children: React
               <button type="button" className="side-burger" onClick={() => setSideOpen(true)} aria-label="Open the menu"><Icon d={ICON.menu} size={20} /></button>
               <nav className="crumb" aria-label="You are here"><span>{DIV_NAME[div]}</span><Icon d={ICON.chev} size={13} /><b>{here}</b></nav>
               <span className="ver-badge" title={`Website ${APP_VERSION}${apiV ? ` · Worker API ${apiV}` : ''}`}>{APP_VERSION}{apiV ? ` · API ${apiV}` : ''}</span>
-              <CommandSearch items={nav} />
               <div className="bar-right">
-                {!guest && user.role !== 'viewer' && <Link className="btn primary sm new-btn" href="/plan/"><Icon d={ICON.plus} size={16} />Upload</Link>}
-                <Credit compact />
                 <ThemeToggle />
                 <span className={`live ${state === 'live' ? 'on' : state === 'offline' ? 'off' : ''}`} title={online.length ? 'Online: ' + online.join(', ') : ''}>
                   <i />{liveText}
@@ -263,22 +260,6 @@ export default function Shell({ children, admin, allowGuest }: { children: React
                 )}
               </div>
             </div>
-        {/* v126: live data and who is signed in — at the top of every page */}
-        <div className="top-status" role="status" aria-live="off">
-          <span className={`ts-live ${inflight > 0 ? 'on' : ''}`} title={`${today ? `Whole system today (${today.day}, every user — resets at 12:00 midnight): ${today.rows.toLocaleString()} rows processed = ${today.read.toLocaleString()} read + ${today.written.toLocaleString()} written · ${today.reqs.toLocaleString()} requests\n` : ''}${meter ? `This tab since it opened (${new Date(meter.since).toLocaleTimeString()}): ${meter.requests.toLocaleString()} requests · ${meter.queries.toLocaleString()} database queries · ${meter.read.toLocaleString()} rows read · ${meter.written.toLocaleString()} rows written · ${fmtBytes(meter.bytes)} received` : ''}`}>
-            <i />Live data: {inflight > 0 ? <b>{inflight} running</b> : 'idle'}
-            {today ? <> · Today <b>{fmtN(today.rows)}</b> rows processed <span className="muted">({fmtN(today.read)} read · {fmtN(today.written)} written · {fmtN(today.reqs)} requests · resets 12:00 AM)</span></>
-              : meter && <> · {fmtN(meter.read)} rows read · {fmtN(meter.written)} written · {fmtN(meter.requests)} requests · {fmtBytes(meter.bytes)}</>}
-          </span>
-          {pct !== null && (user.role === 'admin' || user.role === 'head') && (
-            <a className={`ts-budget lv-${level}`} href="/settings/#data" title={`Data Manager: this month is heading for ${Math.round(pct * 100)}% of the D1 plan${level !== 'normal' ? ` — ${level === 'saver' ? 'Saver' : 'Strict'} mode: pages reload a little less often (pick checks are not changed)` : ''}`}>
-              <i />Data {Math.round(pct * 100)}%{level !== 'normal' ? ` · ${level === 'saver' ? 'Saver' : 'Strict'}` : ''}
-            </a>
-          )}
-          <span className="ts-online" title={(present ?? []).length ? 'Signed in now: ' + (present ?? []).map((u) => `${u.username}${u.tabs > 1 ? ` (${u.tabs} tabs)` : ''}`).join(', ') : online.length ? 'Online: ' + online.join(', ') : ''}>
-            👥 {present ? present.length : online.length} user{(present ? present.length : online.length) === 1 ? '' : 's'} signed in{present && present.length ? `: ${present.slice(0, 4).map((u) => u.username).join(', ')}${present.length > 4 ? ` +${present.length - 4}` : ''}` : ''}
-          </span>
-        </div>
         {tasks.length > 0 && (
           <div className="task-strip">
             {tasks.map((t) => {
@@ -306,8 +287,6 @@ export default function Shell({ children, admin, allowGuest }: { children: React
           <footer className="site-foot"><Logo size={22} /><span>EFL 3PL · MAS PLAN PORTAL · {APP_VERSION}{apiV ? ` · API ${apiV}` : ''}</span><Credit /></footer>
         </div>
       </div>
-      {!guest && <SmartCoach />}
-      {!guest && <Welcome name={user.username} />}
       <AskHost />
       <div className="toasts" aria-live="polite">
         {toasts.map((t) => <div key={t.id} className="toast">{t.text}</div>)}

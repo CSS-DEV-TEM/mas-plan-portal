@@ -2203,3 +2203,59 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 .pu-kpis b { font-size: 1.2rem; } .pu-kpis small { color: var(--ink-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pu-acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 8px; }
 .pu-done ul { margin: 6px 0; padding-left: 18px; }
+
+/* ===== MAS Plan Portal: the simple pages (Home, Upload a plan) ===== */
+.sh-hello h1 { margin: 0 0 2px; }
+.sh-hello p { margin: 0 0 14px; }
+.sh-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.sh-act { display: flex; gap: 14px; align-items: center; padding: 18px 20px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: transform .12s ease, border-color .12s ease; }
+.sh-act:hover { transform: translateY(-2px); border-color: var(--accent); }
+.sh-act.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sh-act b { display: block; font-size: 1.1rem; }
+.sh-act small { display: block; opacity: .8; font-size: 13px; }
+.sh-ico { font-size: 26px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, currentColor 12%, transparent); flex: none; }
+.sh-dayhead { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.sh-dayhead h2 { margin: 0; }
+.sh-daynav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sh-daynav input { width: auto; }
+.sh-empty { text-align: center; padding: 26px 10px; display: grid; gap: 10px; justify-items: center; }
+.sh-empty p { margin: 0; color: var(--ink-3); }
+.sh-total { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 6px 0 14px; }
+.sh-total span, .sh-nums span { display: grid; gap: 1px; min-width: 0; }
+.sh-total span { background: var(--panel-2); border-radius: 12px; padding: 8px 12px; }
+.sh-total small, .sh-nums small { color: var(--ink-3); font-size: 12px; }
+.sh-total b { font-size: 1.15rem; }
+.sh-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.sh-pick { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 8px; background: var(--panel); border-left: 5px solid var(--line); }
+.sh-pick.done { border-left-color: var(--ok); }
+.sh-pick.part { border-left-color: var(--warn); }
+.sh-pick header { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.sh-pick header b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-ids { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--ink-2); min-height: 1em; }
+.sh-bar { height: 8px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
+.sh-bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .4s ease; }
+.sh-pick.done .sh-bar i { background: var(--ok); }
+.sh-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sh-nums b { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; }
+.sh-more { margin: 14px 0 0; text-align: right; }
+.sp-page { max-width: 860px; }
+.sp-step h2 { display: flex; align-items: center; gap: 10px; }
+.sp-n { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-size: 14px; flex: none; }
+.pu-drop.has { border-style: solid; border-color: var(--ok); }
+.sp-sum { margin-top: 8px; }
+.sp-what { margin: 4px 0 12px; }
+.sp-go { width: 100%; padding: 14px; font-size: 1.05rem; justify-content: center; }
+.sp-more { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.sp-more summary { cursor: pointer; color: var(--ink-2); font-size: 14px; }
+.sp-more[open] summary { margin-bottom: 8px; }
+.sp-done { text-align: center; display: grid; gap: 8px; justify-items: center; padding: 30px 20px; }
+.sp-done h1 { margin: 0; }
+.sp-tick { width: 64px; height: 64px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; font-size: 34px; font-weight: 700; }
+.sp-uid { margin: 0; font-size: 1.05rem; }
+.sp-parts { list-style: none; padding: 0; margin: 0; color: var(--ink-2); font-size: 14px; }
+.sp-acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+@media (max-width: 560px) { .sh-nums { grid-template-columns: repeat(2, 1fr); } .sh-daynav input { flex: 1 1 130px; } }
+.page.sh-home { width: 100%; max-width: 1100px; margin-inline: auto; }
+.page.sp-page { width: 100%; max-width: 860px; margin-inline: auto; }
+/* the portal has few pages: no section sub-menu under the links */
+.side .side-sub { display: none; }

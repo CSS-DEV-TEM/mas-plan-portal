@@ -83,7 +83,7 @@ export default function RemarkReport({ toast }: { toast: (m: string) => void }) 
       <div className="table-head">
         <div>
           <h2 id="rr-title">Remark report</h2>
-          <p className="muted small" style={{ margin: 0 }}>The day plan lines of a date range with a plan <b>Remark</b>: plan QTY, picked by <b>Pick all matched (auto)</b> and <b>manual</b> (Needs manual, Import Packing List), rolls, balance — and the pallets picked outside the system of those items.</p>
+          <p className="muted small" style={{ margin: 0 }}>Choose the dates and a Remark, then download the Excel.</p>
         </div>
       </div>
       <div className="rr-bar">
@@ -95,23 +95,25 @@ export default function RemarkReport({ toast }: { toast: (m: string) => void }) 
             {(res?.remarks || []).map((r) => <option key={r.remark} value={r.remark}>{r.remark === '-' ? '(no remark)' : r.remark} · {fmt(r.lines)} lines · {fmt(r.qty, 2)}</option>)}
           </select>
         </label>
-        <button className="btn" onClick={() => void run()} disabled={busy} aria-busy={busy || undefined}>{busy ? 'Loading…' : 'Refresh'}</button>
-        <button className="btn primary" onClick={download} disabled={!res?.lines.length}>⬇ Excel</button>
+        <button className="btn" onClick={() => void run()} disabled={busy} aria-busy={busy || undefined}>{busy ? 'Loading…' : '↻'}</button>
+        <button className="btn primary" onClick={download} disabled={!res?.lines.length}>⬇ Download Excel</button>
       </div>
       {err && <div className="notice warn">{err}</div>}
       {res && (!res.lines.length ? <p className="muted">No day plan line in this range{remark ? ' with this remark' : ''}.</p> : <>
         <div className="rr-kpis">
           <div><small>Lines</small><b>{fmt(tot.lines)}</b><small>{fmt(tot.done)} fully picked</small></div>
           <div><small>Plan QTY</small><b>{fmt(tot.qty, 2)}</b></div>
-          <div><small>Picked · auto</small><b>{fmt(tot.auto, 2)}</b></div>
-          <div><small>Picked · manual</small><b>{fmt(tot.manual, 2)}</b></div>
+          <div><small>Picked</small><b>{fmt(tot.picked, 2)}</b><small>auto {fmt(tot.auto, 2)} · manual {fmt(tot.manual, 2)}</small></div>
           <div><small>Balance</small><b>{fmt(tot.balance, 2)}</b></div>
-          <div><small>Picked outside (same items)</small><b>{fmt(usedQty, 2)}</b><small>{fmt(res.used.length)} pallet rows</small></div>
         </div>
+        <details className="sp-more">
+          <summary>Details by {remark ? 'plant' : 'remark'}{usedQty ? ' · picked outside the system' : ''}</summary>
+          {usedQty > 0 && <p className="muted small">Picked outside the system (Packing List / picked-pallets uploads of the same items): <b>{fmt(usedQty, 2)}</b> · {fmt(res.used.length)} pallet rows</p>}
         <div className="table-wrap"><table className="tbl">
           <thead><tr><th>{remark ? 'Plant' : 'Remark'}</th><th className="n">Lines</th><th className="n">Plan QTY</th><th className="n">Auto</th><th className="n">Manual</th><th className="n">Picked</th><th className="n">Balance</th></tr></thead>
           <tbody>{groups.map((g) => <tr key={g.k}><td>{g.k}</td><td className="n">{fmt(g.lines)}</td><td className="n">{fmt(g.qty, 2)}</td><td className="n">{fmt(g.auto, 2)}</td><td className="n">{fmt(g.manual, 2)}</td><td className="n">{fmt(g.picked, 2)}</td><td className="n">{fmt(g.balance, 2)}</td></tr>)}</tbody>
         </table></div>
+        </details>
       </>)}
     </section>
   );
