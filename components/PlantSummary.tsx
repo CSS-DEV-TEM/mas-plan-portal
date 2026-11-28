@@ -19,7 +19,7 @@ const pickDay = (iso: string) => { const d = new Date(new Date(iso).getTime() + 
  * `week` is the period the received times belong to: the week (2026-W47), or the day for a day plan (2026-11-17).
  * Target times are system settings (admin only); received times are typed by the users.
  */
-export default function PlantSummary({ rows, plants, received = [], week, day, canTarget, canEdit, time, onPlant, onSaved, live, updatedAt, byRound = false, kpi, onRepick, repick, toast }: {
+export default function PlantSummary({ rows, plants, received = [], week, day, canTarget, canEdit, time, onPlant, onSaved, live, updatedAt, byRound = false, kpi, onRepick, repick, toast, startView }: {
   rows: Line[]; plants: PlantInfo[]; received?: { code: string; received: string | null; period?: string }[];
   /** a day plan: a row per plant per Pick No */
   byRound?: boolean; week: string; day?: string | null; canTarget: boolean; canEdit: boolean; time?: TimeSetup; onPlant: (code: string) => void; onSaved: (msg: string) => void;
@@ -31,6 +31,8 @@ export default function PlantSummary({ rows, plants, received = [], week, day, c
   onRepick?: () => void;
   /** v212: the re-pick data (runs, uploads, Pick IDs) — a card click opens the plan flow */
   repick?: RepickData; toast?: (m: string) => void;
+  /** MAS Plan Portal: open in this view (not remembered on the device) */
+  startView?: 'simple' | 'full';
 }) {
   const [flowRow, setFlowRow] = useState<PlantRow | null>(null);
   const uidsOf = (ls: Line[]) => (repick ? Array.from(new Set(ls.map((l) => l.week))).map((w) => repick.uids.find((u) => u.rid === w)?.uid).filter(Boolean) as string[] : []);
@@ -67,8 +69,8 @@ export default function PlantSummary({ rows, plants, received = [], week, day, c
   };
   const [setup, setSetup] = useState(false);
   // v211: Simple (cards with the few figures that matter) or All columns (the full table) — remembered on this device
-  const [view, setView] = useState<'simple' | 'full'>('simple');
-  useEffect(() => { try { const v = localStorage.getItem('psum-view'); if (v === 'full' || v === 'simple') setView(v); } catch { /* default */ } }, []);
+  const [view, setView] = useState<'simple' | 'full'>(startView ?? 'simple');
+  useEffect(() => { if (startView) return; try { const v = localStorage.getItem('psum-view'); if (v === 'full' || v === 'simple') setView(v); } catch { /* default */ } }, []);
   const pickView = (v: 'simple' | 'full') => { setView(v); try { localStorage.setItem('psum-view', v); } catch { /* only a convenience */ } };
   // v203: complete the balance of a row by hand — Block / QI / Dispatched / Shortage (the balance goes to that category, the row's balance becomes 0)
   const [done, setDone] = useState<{ r: PlantRow; k: DashKpi } | null>(null);

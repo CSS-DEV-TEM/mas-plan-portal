@@ -7,7 +7,7 @@ import Ledger, { STATUS_OPTIONS } from '@/components/Ledger';
 import { COV_COLOR } from '@/components/Charts';
 import PlantSummary from '@/components/PlantSummary';
 import PlanPicks from '@/components/PlanPicks';
-import { fmtTime, type PlantInfo } from '@/lib/summary';
+import { fmtTime, fmtTime as fmtTimeS, type PlantInfo } from '@/lib/summary';
 import { EMPTY_REPICK, loadRepick, lineRef as repRef, type BalCat, type RepickData } from '@/lib/repick';
 import { avail as urLeftOf, planUrLine } from '@/lib/calc';
 import { api, userParam } from '@/lib/api';
@@ -109,7 +109,8 @@ export function repickOf(ls: Line[], d: RepickData) {
 /** the Picked card: QTY of the saved picks and the SO / LI lines with a pick */
 export const pickedOf = (ls: Line[]) => ({ qty: ls.reduce((x, r) => x + (r.picked ?? 0), 0), lines: ls.filter((r) => (r.picked ?? 0) > 0).length });
 
-export default function Dashboard({ planType = 'week' }: { planType?: 'week' | 'day' }) {
+/** MAS Plan Portal: `focus` opens one day (and one Pick, or the whole day) straight on the Plant summary in All columns, nothing else */
+export default function Dashboard({ planType = 'week', focus }: { planType?: 'week' | 'day'; focus?: { day: string; round: string | null } }) {
   const isDay = planType === 'day';
   const { user, guest, subscribe, toast, live } = useShell();
   const [data, setData] = useState<PullPlan | null>(null);
@@ -117,9 +118,9 @@ export default function Dashboard({ planType = 'week' }: { planType?: 'week' | '
   const [flash, setFlash] = useState<Set<string>>(new Set());
   const [, tick] = useState(0);
   // null = follow the most recent week; a value = the week someone picked
-  const [pickedWeek, setPickedWeek] = useState<string | null>(null);
+  const [pickedWeek, setPickedWeek] = useState<string | null>(focus?.day ?? null);
   // day plan: one round (Pick No of a plant) or the whole day (null)
-  const [round, setRound] = useState<string | null>(null);
+  const [round, setRound] = useState<string | null>(focus?.round ?? null);
   // v136: the day cards — a date range (From / To), kept in this browser
   const [range, setRange0] = useState<{ from: string; to: string }>(() => { try { const v = JSON.parse(localStorage.getItem('mas-day-range') || '{}'); return { from: String(v.from || ''), to: String(v.to || '') }; } catch { return { from: '', to: '' }; } });
   const setRange = (r: { from: string; to: string }) => { setRange0(r); try { localStorage.setItem('mas-day-range', JSON.stringify(r)); } catch { /* private mode */ } };
@@ -133,7 +134,8 @@ export default function Dashboard({ planType = 'week' }: { planType?: 'week' | '
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data?.day, range.from, range.to]);
   const roundRef = useRef(round); roundRef.current = round;
-  useEffect(() => { setRound(null); }, [pickedWeek]);
+  const firstPick = useRef(true);
+  useEffect(() => { if (firstPick.current) { firstPick.current = false; if (focus) return; } setRound(null); }, [pickedWeek]); // eslint-disable-line react-hooks/exhaustive-deps
   const weekRef = useRef<string | null>(null);
   weekRef.current = pickedWeek;
   // week plan: one plant (its own reports) or every plant ('')
@@ -298,6 +300,47 @@ export default function Dashboard({ planType = 'week' }: { planType?: 'week' | '
   const filtersOn = !!(date || plant || remark || cov || search);
 
   if (err && !data) return <main className="page"><div className="notice bad">{err}</div></main>;
+
+  if (focus) {
+    const rid = round;
+    const lines = rid ? rows.filter((r) => r.week === rid) : rows;
+    return (
+      <main className="page anim ps-focus">
+        <div className="page-head">
+          <div>
+            <a href="/" className="ps-back">← Home</a>
+            <h1>Plant summary · {rid ? roundLabel(rid) : 'All plants'}</h1>
+            <p className="muted" style={{ margin: 0 }}>{data?.day ? fmtDate(data.day) : focus.day}{data?.day && data.day !== focus.day ? ' (latest day with a plan)' : ''} · {fmt(lines.length)} lines · All columns</p>
+          </div>
+        </div>
+        {data && lines.length > 0 && (() => {
+          // each Pick's Received time (typed at Plan upload) and Upload time (when its plan lines were saved)
+          const ids = Array.from(new Set(lines.map((l) => l.week))).sort();
+          return (
+            <div className="ps-times" aria-label="Received and upload times">
+              {ids.map((w) => {
+                const ls = lines.filter((l) => l.week === w);
+                const up = ls.reduce<string | null>((m, l) => (l.src_at && (!m || l.src_at > m) ? l.src_at : m), null);
+                const rc = (data.received || []).find((x) => x.period === w && x.received)?.received || '';
+                return (
+                  <span key={w} className="ps-time">
+                    <b>{roundLabel(w)}</b>
+                    <span><small>Received</small>{rc || '—'}</span>
+                    <span><small>Uploaded</small>{up ? fmtTimeS(up) : '—'}</span>
+                  </span>
+                );
+              })}
+            </div>
+          );
+        })()}
+        {!data ? <PageLoading label="Loading the Plant summary…" tiles={0} rows={6} /> : !lines.length ? <div className="card"><p className="muted">No plan lines for this {rid ? 'Pick' : 'day'}.</p></div> : (
+          <PlantSummary rows={lines} plants={data.plants || []} byRound received={data.received || []} week={period!} day={data.day} startView="full"
+            canTarget={!guest && user.role === 'admin'} canEdit={canEdit} time={data.time} live={live === 'live'} updatedAt={data.generatedAt}
+            onPlant={() => {}} onSaved={(m) => { toast(m); load(); }} kpi={kpiOf} onRepick={() => { void loadRp(); }} repick={repick} toast={toast} />
+        )}
+      </main>
+    );
+  }
 
   return (
     <main className="page anim">

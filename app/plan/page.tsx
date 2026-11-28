@@ -22,7 +22,7 @@ export default function Page() {
 
 interface Sheet { name: string; grid: Grid; map: Mapping; rows: Record<string, unknown>[]; usable: number; missing: string[] }
 interface Preview { added?: number; updated?: number; removed?: number; kept?: number; lines?: number }
-interface Done { rid: string; uid: string | null; job: string; parts: string[] }
+interface Done { rid: string; uid: string | null; job: string; parts: string[]; received: string; uploaded: string; recvErr?: string }
 
 const num = (v: unknown) => { const n = Number(String(v ?? '').replace(/,/g, '')); return Number.isFinite(n) ? n : 0; };
 /** a plan date as yyyy-mm-dd (an Excel day number, a Date or text) */
@@ -32,6 +32,9 @@ const dayOf = (v: unknown) => {
   if (Number.isFinite(n) && n > 20000 && n < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 864e5); return d.toISOString().slice(0, 10); }
   return String(v ?? '').trim().slice(0, 10);
 };
+/** "14:05" → "2:05 PM" (the form the Plant summary reads and compares with the target time) */
+const to12 = (hm: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(hm); if (!m) return ''; const h = Number(m[1]); return `${((h + 11) % 12) + 1}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`; };
+const nowHM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const pickNo = (r: Record<string, unknown>) => { const m = /\d+/.exec(String(r.pick ?? '')); const n = m ? Number(m[0]) : 0; return n >= 1 && n <= 50 ? n : 0; };
 const ridN = (rid: string, n: number) => rid.replace(/~\d+$/, `~${n}`);
 
@@ -44,6 +47,8 @@ function PlanUpload() {
   const [rounds, setRounds] = useState<PickRound[]>([]);
   const [target, setTarget] = useState('new');
   const [job, setJob] = useState('');
+  /** the time the plan was received (from the planner / mail) — saved as the Pick's Received time */
+  const [recv, setRecv] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [si, setSi] = useState(0);
@@ -93,7 +98,7 @@ function PlanUpload() {
     }
     return { qty, rm: Array.from(rm.entries()).sort((a, b) => b[1] - a[1]), picks: Array.from(picks.entries()).filter(([n]) => n > 0).sort((a, b) => a[0] - b[0]), dates: Array.from(dates.entries()).sort() };
   }, [sh]);
-  const blocked = !sh ? 'Choose the Plan file.' : sh.missing.length ? `Columns not found: ${sh.missing.join(', ')}` : !sh.usable ? 'No row with SO, LI and Item Code.' : !day ? 'Choose the day.' : target === 'new' && !plant ? 'Choose the plant of the new Pick.' : '';
+  const blocked = !sh ? 'Choose the Plan file.' : sh.missing.length ? `Columns not found: ${sh.missing.join(', ')}` : !sh.usable ? 'No row with SO, LI and Item Code.' : !day ? 'Choose the day.' : target === 'new' && !plant ? 'Choose the plant of the new Pick.' : !recv ? 'Enter the time the plan was received.' : '';
 
   const check = async () => {
     if (!sh || target === 'new') return;
@@ -123,8 +128,21 @@ function PlanUpload() {
         const m = /~(\d+)$/.exec(to);
         parts.push(`Pick ${m ? m[1] : '?'}: ${fmt(groups.get(to)!.length)} lines (${fmt(r.added ?? 0)} new, ${fmt(r.updated ?? 0)} updated${r.removed ? `, ${fmt(r.removed)} removed` : ''})`);
       }
+      // the Received time of each Pick written (the Plant summary shows it and compares it with the target); the Upload time
+      // is the time the plan lines were saved (kept by the system with the lines)
+      const received = to12(recv);
+      let recvErr = '';
+      for (const to of Array.from(groups.keys())) {
+        const codes = new Set<string>();
+        const rp = /^\d{4}-\d{2}-\d{2}~([^~]*)~\d+$/.exec(to); if (rp && rp[1] && rp[1] !== '-') codes.add(rp[1].toUpperCase());
+        for (const r of groups.get(to)!) { const c = String(r.plant ?? '').trim().toUpperCase(); if (c) codes.add(c); }
+        for (const code of Array.from(codes)) {
+          try { await api('/api/plants/received', { method: 'POST', body: { week: to, code, received } }); }
+          catch (e) { recvErr = e instanceof Error ? e.message : 'Could not save the Received time.'; }
+        }
+      }
       await keepFile(file, ['plan'], rid);
-      setDone({ rid, uid, job: job.trim(), parts });
+      setDone({ rid, uid, job: job.trim(), parts, received, uploaded: to12(nowHM()), recvErr });
       toast(`Plan saved${uid ? ` · Pick ID ${uid}` : ''}`);
       setFile(null); setSheets([]); setPreview(null); setJob('');
       await loadRounds();
@@ -132,7 +150,7 @@ function PlanUpload() {
     finally { setBusy(''); }
   };
   const pickTitle = (r: PickRound) => `${plantName(r.plant)} · Pick ${r.round}${r.pick_uid ? ` · ${r.pick_uid}` : ''}${r.job_id ? ` · JOB ${r.job_id}` : ''}`;
-  const reset = () => { setDone(null); setFile(null); setSheets([]); setPreview(null); setErr(''); setTarget('new'); setJob(''); };
+  const reset = () => { setDone(null); setFile(null); setSheets([]); setPreview(null); setErr(''); setTarget('new'); setJob(''); setRecv(''); };
   const otherDates = stats ? stats.dates.filter(([d]) => d !== day) : [];
 
   if (!canEdit) return <main className="page"><div className="notice warn">A Viewer cannot upload a plan.</div></main>;
@@ -144,6 +162,8 @@ function PlanUpload() {
         <div className="sp-tick" aria-hidden>✓</div>
         <h1>Plan uploaded</h1>
         {done.uid && <p className="sp-uid">Pick ID <b className="mono">{done.uid}</b>{done.job ? <> · JOB {done.job}</> : null}</p>}
+        <div className="sp-times"><span><small>Received</small><b>{done.received}</b></span><span><small>Uploaded</small><b>{done.uploaded}</b></span></div>
+        {done.recvErr && <div className="notice warn">The plan is saved, but the Received time was not: {done.recvErr}</div>}
         <ul className="sp-parts">{done.parts.map((x) => <li key={x}>{x}</li>)}</ul>
         <p className="muted small">Next: upload the reports (ZMMBE, ZINSR, Korber, ZROLLMGT) for this Pick in the main system{MAIN_URL ? <> — <a href={`${MAIN_URL}/upload/`} target="_blank" rel="noreferrer">open Uploads ↗</a></> : ''}.</p>
         <div className="sp-acts">
@@ -156,7 +176,7 @@ function PlanUpload() {
 
   return (
     <main className="page anim sp-page">
-      <div className="page-head"><div><h1>Upload a plan</h1><p className="muted" style={{ margin: 0 }}>Three steps: choose the file, check the day and plant, press Upload.</p></div></div>
+      <div className="page-head"><div><h1>Upload a plan</h1><p className="muted" style={{ margin: 0 }}>Three steps: choose the file, check the day and plant, enter the time the plan was received, press Upload. The Upload time is saved by itself.</p></div></div>
 
       <section className="card sp-step" aria-labelledby="sp-1">
         <h2 id="sp-1"><span className="sp-n">1</span>Choose the Plan file</h2>
@@ -174,9 +194,12 @@ function PlanUpload() {
       </section>
 
       <section className="card sp-step" aria-labelledby="sp-2">
-        <h2 id="sp-2"><span className="sp-n">2</span>Check the day and plant</h2>
+        <h2 id="sp-2"><span className="sp-n">2</span>Day, plant and Received time</h2>
         <div className="pu-row">
           <label>Day<input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
+          <label>Received time
+            <span className="sp-recv"><input type="time" value={recv} onChange={(e) => setRecv(e.target.value)} required aria-required="true" /><button type="button" className="btn sm" onClick={() => setRecv(nowHM())}>Now</button></span>
+          </label>
           <label>Plant
             <select value={plant} onChange={(e) => setPlant(e.target.value)}>
               <option value="">Choose the plant…</option>

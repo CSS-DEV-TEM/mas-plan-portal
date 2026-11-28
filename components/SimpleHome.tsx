@@ -10,6 +10,7 @@ import { useShell } from '@/components/Shell';
 import { api } from '@/lib/api';
 import { fmt, fmtDate } from '@/lib/calc';
 import { todayLocal } from '@/lib/smart';
+import { fmtTime } from '@/lib/summary';
 import type { PickRound } from '@/components/DayPickBar';
 
 interface RLine { pick: string; qty: number; picked: number; balance: number }
@@ -104,12 +105,40 @@ export default function SimpleHome() {
             <span><small>Balance</small><b>{fmt(tot.balance, 2)}</b></span>
           </div>
           <div className="sh-picks">
+            {(() => {
+              // the whole day: every plant and Pick together — opens the Plant summary of the day
+              const pc = pct(tot.picked, tot.qty), st = !tot.qty ? 'none' : tot.balance <= 1e-9 ? 'done' : tot.picked > 0 ? 'part' : 'none';
+              const plantsN = new Set(rounds.map((r) => (r.plant || '-').toUpperCase())).size;
+              return (
+                <Link href={`/summary/?day=${day}`} className={`sh-pick sh-all ${st}`} aria-label="All plants of the day: open the Plant summary">
+                  <header>
+                    <b>All plants</b>
+                    <span className={`pill ${st === 'done' ? 'ok' : st === 'part' ? 'warn' : ''}`}>{st === 'done' ? 'Done' : st === 'part' ? 'Picking' : 'Not picked'}</span>
+                  </header>
+                  <div className="sh-ids"><span>{fmt(plantsN)} plant{plantsN === 1 ? '' : 's'} · {fmt(tot.picks)} Pick{tot.picks === 1 ? '' : 's'}</span></div>
+                  <div className="sh-ring" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc} aria-label="Picked">
+                    <svg viewBox="0 0 100 100" aria-hidden>
+                      <circle cx="50" cy="50" r="40" className="sh-ring-bg" />
+                      {pc > 0 && <circle cx="50" cy="50" r="40" className="sh-ring-fg" pathLength={100} strokeDasharray={`${pc} 100`} transform="rotate(-90 50 50)" />}
+                    </svg>
+                    <span><b>{pc}%</b><small>picked</small></span>
+                  </div>
+                  <div className="sh-nums">
+                    <span><small>Lines</small><b>{fmt(tot.lines)}</b></span>
+                    <span><small>Plan QTY</small><b>{fmt(tot.qty, 2)}</b></span>
+                    <span><small>Picked</small><b>{fmt(tot.picked, 2)}</b></span>
+                    <span><small>Balance</small><b>{fmt(tot.balance, 2)}</b></span>
+                  </div>
+                  <footer className="small">Open the Plant summary →</footer>
+                </Link>
+              );
+            })()}
             {rounds.map((r) => {
               const p = prog.get(r.id);
               const qty = Number(r.qty) || 0, picked = p?.picked ?? 0, bal = p ? p.balance : qty, pc = pct(picked, qty);
               const state = !qty ? 'none' : bal <= 1e-9 ? 'done' : picked > 0 ? 'part' : 'none';
               return (
-                <article key={r.id} className={`sh-pick ${state}`}>
+                <Link key={r.id} href={`/summary/?rid=${encodeURIComponent(r.id)}`} className={`sh-pick ${state}`} aria-label={`Pick ${r.round}: open the Plant summary`}>
                   <header>
                     <b>{(r.plant && plants[r.plant.toUpperCase()]) || r.plant || 'No plant'} · Pick {r.round}</b>
                     <span className={`pill ${state === 'done' ? 'ok' : state === 'part' ? 'warn' : ''}`}>{state === 'done' ? 'Done' : state === 'part' ? 'Picking' : 'Not picked'}</span>
@@ -128,13 +157,12 @@ export default function SimpleHome() {
                     <span><small>Picked</small><b>{fmt(picked, 2)}</b></span>
                     <span><small>Balance</small><b>{fmt(bal, 2)}</b></span>
                   </div>
-                  <footer className="muted small">{pc}% picked{p ? ` · ${fmt(p.done)} of ${fmt(p.lines)} lines done` : ''}{r.src_at ? ` · plan ${fmtDate(r.src_at.slice(0, 10))}` : ''}</footer>
-                </article>
+                  <footer className="muted small">{p ? `${fmt(p.done)} of ${fmt(p.lines)} lines done` : ''}{r.src_at ? ` · uploaded ${fmtDate(r.src_at.slice(0, 10))} ${fmtTime(r.src_at)}` : ''}</footer>
+                </Link>
               );
             })}
           </div>
         </>}
-        <p className="small sh-more"><Link href="/full/">Detailed dashboard (Plant summary, all columns) →</Link></p>
       </section>
     </main>
   );

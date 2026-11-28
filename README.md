@@ -6,10 +6,10 @@ Plan upload and dashboard for the **MAS Automate Pick System**. It is a separate
 
 | Page | What |
 |---|---|
-| **Home** (`/`) | Two big buttons (Upload a plan, Remark report) and the **Picks of the day**: one card per Pick with Pick ID, lines, Plan QTY, picked, balance and a progress bar. Use ◀ ▶ to change the day. |
-| **Upload a plan** (`/plan/`) | 1. Choose the Plan file (the plant is filled from the file when it has one plant).<br>2. Check the day and the plant.<br>3. Press **Upload plan**: a new Pick is made and the result shows its Pick ID.<br>**More options** (closed by default): JOB ID, replace the plan of an existing Pick, Check first, and the first rows of the file. A **Pick** column (1, 2, …) still puts each line into that Pick. |
+| **Home** (`/`) | Two big buttons (Upload a plan, Remark report) and the **Picks of the day**: an **All plants** card for the whole day and one card per Pick (Pick ID, lines, Plan QTY, picked, balance, a ring gauge). Use ◀ ▶ to change the day. **Click a card** to open its Plant summary. |
+| **Upload a plan** (`/plan/`) | 1. Choose the Plan file (the plant is filled from the file when it has one plant).<br>2. Check the day and the plant, and enter the **Received time** (when the plan was received; **Now** fills the current time). It must be filled.<br>3. Press **Upload plan**: a new Pick is made, and the result shows its Pick ID, the Received time and the Upload time.<br>The Received time is saved as the Pick's received time (the same one the main system's Plant summary uses); the Upload time is saved with the plan lines.<br>**More options** (closed by default): JOB ID, replace the plan of an existing Pick, Check first, and the first rows of the file. A **Pick** column (1, 2, …) still puts each line into that Pick. |
 | **Remark report** (`/report/`) | Choose the dates and a Remark, then **Download Excel**. The details by remark / plant are under a closed section. |
-| **Detailed dashboard** (`/full/`) | The full Day plan dashboard (Plant summary in Simple cards and All columns), linked at the bottom of Home. |
+| **Plant summary** (`/summary/`) | Opened from a Home card: the Plant summary in **All columns** of that Pick (`?rid=`) or of all plants of the day (`?day=`), with each Pick's Received and Upload times on top. |
 
 The reports (ZMMBE, ZINSR, ZCOMENT VIEW, Korber, ZROLLMGT), picking and the other pages are in the main system. Links to those pages open the main system.
 

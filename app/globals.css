@@ -2428,3 +2428,51 @@ html.gd .login-div button { background: rgba(255, 245, 235, .06); border-color: 
 html.gd .login-div button.on { background: #f6f1ec; color: #1b1613; }
 html.gd .login-div button.on small { color: rgba(27, 22, 19, .7); }
 html.gd .tether-socket { background: rgba(0, 0, 0, .3); }
+/* Sign in: not ready = a quiet glass pill; ready = the white pill with dark text (was white text on white) */
+html.gd .tether-btn { color: rgba(246, 241, 236, .55); background: rgba(255, 245, 235, .1); border: 1px solid var(--glass-rim); box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .6); }
+html.gd .tether.ready .tether-btn { color: #1b1613; background: #f6f1ec; border-color: #f6f1ec; box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .75), 0 0 0 4px rgba(246, 241, 236, .12); }
+html.gd .tether.ready .tether-btn:hover { background: #ffffff; filter: none; }
+html.gd .tether-line path { stroke: rgba(246, 241, 236, .55); filter: none; }
+html.gd .tether-anchor { fill: #f6f1ec; filter: none; }
+html.gd .tether-btn:focus-visible { outline-color: #f6f1ec; }
+/* Chrome's saved-password fill paints its own yellow / olive under the glass: keep the field dark and the text light */
+html.gd input:-webkit-autofill, html.gd input:-webkit-autofill:hover, html.gd input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f6f1ec !important; caret-color: #f6f1ec;
+  -webkit-box-shadow: 0 0 0 1000px #3a302a inset !important; box-shadow: 0 0 0 1000px #3a302a inset !important;
+  transition: background-color 9999s ease-out 0s; }
+/* Simple / All columns and the other switches: the chosen one is the white pill, the others light text */
+html.gd .ps-seg button, html.gd .seg button { color: var(--ink-2); }
+html.gd .ps-seg button:hover, html.gd .seg button:hover { color: var(--ink); }
+html.gd .ps-seg button.on, html.gd .seg button.on, html.gd .seg button[aria-checked="true"] { background: #f6f1ec !important; color: #1b1613 !important; text-shadow: none; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .6); }
+/* Sign in before the form is filled: dimmed, but still readable */
+html.gd .tether-btn { color: rgba(246, 241, 236, .78); }
+/* Home: the cards open the Plant summary; "All plants" is the black feature card */
+a.sh-pick { text-decoration: none; color: inherit; cursor: pointer; }
+html.gd .sh-pick.sh-all { --c1: #3a3a40; --c2: #17171b; background: linear-gradient(180deg, #2c2c32 0%, #121215 60%, #0b0b0d 100%); border-color: rgba(255, 255, 255, .14); }
+html.gd .sh-pick.sh-all .sh-ring-fg { stroke: #f6f1ec; }
+html.gd .sh-pick.sh-all footer { color: #f6f1ec !important; font-weight: 600; }
+html.gd .sh-pick:nth-child(7n+1):not(.sh-all) { --c1: #e59a24; --c2: #7a4a0c; }
+a.sh-pick:focus-visible { outline: 2px solid #f6f1ec; outline-offset: 3px; }
+.ps-back { display: inline-block; margin-bottom: 6px; font-size: 13px; text-decoration: none; color: var(--ink-2); }
+.ps-back:hover { color: var(--ink); }
+.sp-recv { display: flex; gap: 6px; align-items: center; }
+.sp-recv input { flex: 1; min-width: 0; }
+.sp-times { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.sp-times span { display: grid; gap: 2px; padding: 10px 18px; border-radius: 16px; background: var(--panel-2); border: 1px solid var(--line); min-width: 130px; }
+.sp-times small { color: var(--ink-3); font-size: 12px; } .sp-times b { font-size: 1.2rem; }
+/* Plant summary (All columns): the frozen Responsible / Plant columns were white under light text — solid dark glass now,
+   and the orange group lines in the theme's soft white */
+html.gd .psum.psum-cards tbody td.fz1, html.gd .psum.psum-cards tbody td.fz2 { background: #2f2723 !important; color: var(--ink); }
+html.gd .psum.psum-cards tbody tr:hover td.fz1, html.gd .psum.psum-cards tbody tr:hover td.fz2 { background: #3b322d !important; }
+html.gd .psum.psum-cards tbody td.fz2 small, html.gd .psum.psum-cards tbody td.fz2 .muted { color: var(--ink-3); }
+html.gd .psum th, html.gd .psum.psum-cards thead th.fz1, html.gd .psum.psum-cards thead th.fz2, html.gd .psum tfoot td { background: #15110f; border-color: rgba(255, 245, 235, .1); }
+html.gd .psum.psum-cards .fz2 { box-shadow: 2px 0 0 rgba(246, 241, 236, .35); }
+html.gd .psum thead th.dash, html.gd .psum.psum-cards thead tr.grp th.g0 { box-shadow: inset 0 -3px 0 rgba(246, 241, 236, .45); }
+html.gd .psum tbody td.dash { background: rgba(255, 245, 235, .03); }
+html.gd .psum.psum-cards th.g0, html.gd .psum.psum-cards td.g0 { border-left-color: rgba(246, 241, 236, .28); }
+html.gd .psum td { border-color: rgba(255, 245, 235, .08); }
+.ps-times { display: flex; flex-wrap: wrap; gap: 8px; }
+.ps-time { display: inline-flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 16px; background: var(--panel-2); border: 1px solid var(--line); font-size: 13px; }
+.ps-time > span { display: grid; line-height: 1.15; font-weight: 600; }
+.ps-time small { color: var(--ink-3); font-size: 11px; font-weight: 400; }
+.sh-all .sh-nums { grid-template-columns: repeat(2, 1fr); row-gap: 8px; }

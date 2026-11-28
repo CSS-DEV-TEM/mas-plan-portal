@@ -1,8 +1,7 @@
 'use client';
-import Shell from '@/components/Shell';
-import Dashboard from '@/components/Dashboard';
-
-/** The detailed Day plan dashboard (Plant summary in Simple cards and All columns) — the same as the main system */
+/** the old Detailed dashboard address: now the Plant summary of all plants of today */
+import { useEffect } from 'react';
 export default function Page() {
-  return <Shell><Dashboard planType="day" /></Shell>;
+  useEffect(() => { location.replace('/summary/'); }, []);
+  return null;
 }

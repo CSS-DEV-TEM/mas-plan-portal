@@ -208,7 +208,7 @@ export default function Shell({ children, admin, allowGuest }: { children: React
     ...(guest ? [] : [{ href: '/report/', label: 'Remark report', hint: 'remarks date range picks manual' }]),
     ...(MAIN_URL ? [{ href: '/dispatch/', label: 'Main system ↗', hint: 'MAS Automate Pick System' }] : []),
   ];
-  const here = nav.find((n) => isOn(n.href, path))?.label ?? '';
+  const here = nav.find((n) => isOn(n.href, path))?.label ?? (path.startsWith('/summary') ? 'Plant summary' : '');
   const liveText = state === 'live' ? 'Live' : state === 'connecting' ? 'Connecting…' : 'Updates on activity';
 
   return (
