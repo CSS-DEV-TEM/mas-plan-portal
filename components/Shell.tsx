@@ -14,6 +14,8 @@ import { Credit, Logo } from '@/components/Brand';
 import TableFilters from '@/components/TableFilters';
 import { CommandSearch, ICON, Icon, SideNav, isOn, type NavItem } from '@/components/SideNav';
 import AskHost from '@/components/AskHost';
+import { applySeason, seasonCached, seasonOf, type Season } from '@/lib/season';
+import SeasonScene from '@/components/SeasonScene';
 
 interface Ctx {
   user: User;
@@ -101,9 +103,17 @@ export default function Shell({ children, admin, allowGuest }: { children: React
   // warn when the website was updated but the Cloudflare Worker was not
   const [oldApi, setOldApi] = useState<number | null>(null);
   const [apiV, setApiV] = useState<number | null>(null);
+  // the main system's monthly Sri Lanka theme (its Settings → Look); the Worker says it (API 144), the last one is kept here
+  const [season, setSeason] = useState<Season | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => { const d = (e as CustomEvent<{ on: boolean }>).detail; setSeason(d?.on ? seasonOf() : null); };
+    window.addEventListener('mas-season', on);
+    applySeason(seasonCached());
+    return () => window.removeEventListener('mas-season', on);
+  }, []);
   useEffect(() => {
     if (!user || guest) return;
-    api<{ version?: number }>('/api/health').then((h) => { setApiV(h.version ?? null); setOldApi((h.version ?? 0) < NEEDS_API ? h.version ?? 0 : null); }).catch(() => {});
+    api<{ version?: number; season?: boolean }>('/api/health').then((h) => { setApiV(h.version ?? null); if (typeof h.season === 'boolean') applySeason(h.season); setOldApi((h.version ?? 0) < NEEDS_API ? h.version ?? 0 : null); }).catch(() => {});
   }, [user, guest]);
 
   // admins and viewers choose whose plan / picks they look at; editors only ever see their own
@@ -212,6 +222,7 @@ export default function Shell({ children, admin, allowGuest }: { children: React
   return (
     <ShellCtx.Provider value={{ user, guest, live: state, online, subscribe, toast }}>
       {netBusy && <div className="net-bar" role="progressbar" aria-label="Loading" />}
+      {season && <><div className="season-strip" aria-hidden /><SeasonScene season={season} mode="mark" /></>}
       <TableFilters />
       <div className={`app${sideMin ? ' side-min' : ''}${sideOpen ? ' side-open' : ''}`}>
         <aside className="side" aria-label="Main menu">
@@ -242,6 +253,7 @@ export default function Shell({ children, admin, allowGuest }: { children: React
               <button type="button" className="side-burger" onClick={() => setSideOpen(true)} aria-label="Open the menu"><Icon d={ICON.menu} size={20} /></button>
               <nav className="crumb" aria-label="You are here"><span>{DIV_NAME[div]}</span><Icon d={ICON.chev} size={13} /><b>{here}</b></nav>
               <span className="ver-badge" title={`Website ${APP_VERSION}${apiV ? ` · Worker API ${apiV}` : ''}`}>{APP_VERSION}{apiV ? ` · API ${apiV}` : ''}</span>
+              {season && <span className="season-chip" title={season.greet}><span aria-hidden>{season.mark}</span><b>{season.name}</b></span>}
               <div className="bar-right">
                 <ThemeToggle />
                 <span className={`live ${state === 'live' ? 'on' : state === 'offline' ? 'off' : ''}`} title={online.length ? 'Online: ' + online.join(', ') : ''}>

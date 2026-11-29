@@ -2476,3 +2476,72 @@ html.gd .psum td { border-color: rgba(255, 245, 235, .08); }
 .ps-time > span { display: grid; line-height: 1.15; font-weight: 600; }
 .ps-time small { color: var(--ink-3); font-size: 11px; font-weight: 400; }
 .sh-all .sh-nums { grid-template-columns: repeat(2, 1fr); row-gap: 8px; }
+
+/* =====================================================================================================================
+   portal-7: the main system's monthly Sri Lanka theme on the Glassy portal. The month's colours tint the room light behind
+   the glass, the "Upload a plan" card and the strip; the sign-in page and every page get the moving motifs (SeasonScene).
+   ===================================================================================================================== */
+html[data-season="pongal"] { --s1: #c98a0b; --s2: #3f7d2a; --s-grad: linear-gradient(135deg, #c98a0b 0%, #a8650a 55%, #3f7d2a 100%); --s-acc: #f2c14e; --season-strip: linear-gradient(90deg, #e0a100, #3f8f3a, #c98a0b, #3f8f3a); }
+html[data-season="nation"] { --s1: #eb7400; --s2: #8d153a; --s-grad: linear-gradient(135deg, #eb7400 0%, #b0233f 55%, #8d153a 100%); --s-acc: #ffbe29; --season-strip: linear-gradient(90deg, #8d153a, #ffbe29, #00534e, #eb7400); }
+html[data-season="medin"] { --s1: #e0457b; --s2: #7a1238; --s-grad: linear-gradient(135deg, #e0457b 0%, #b0174f 55%, #7a1238 100%); --s-acc: #ff8fb5; --season-strip: linear-gradient(90deg, #e0457b, #7a1238, #5a8f29, #e0457b); }
+html[data-season="avurudu"] { --s1: #f59e0b; --s2: #a11d1d; --s-grad: linear-gradient(135deg, #f59e0b 0%, #d32f2f 55%, #a11d1d 100%); --s-acc: #ff8a80; --season-strip: linear-gradient(90deg, #d32f2f, #f9a825, #2e7d32, #d32f2f); }
+html[data-season="vesak"] { --s1: #3949ab; --s2: #1a237e; --s-grad: linear-gradient(135deg, #3949ab 0%, #283593 55%, #1a237e 100%); --s-acc: #ffd54f; --season-strip: linear-gradient(90deg, #0033a0, #ffd100, #e4002b, #ffffff, #ff8200); }
+html[data-season="poson"] { --s1: #f28c28; --s2: #a8530f; --s-grad: linear-gradient(135deg, #f28c28 0%, #d9711a 55%, #a8530f 100%); --s-acc: #ffb868; --season-strip: linear-gradient(90deg, #ffffff, #f28c28, #ffffff, #f28c28); }
+html[data-season="esala"] { --s1: #ff7043; --s2: #7f1d0b; --s-grad: linear-gradient(135deg, #ff7043 0%, #d84315 55%, #7f1d0b 100%); --s-acc: #ff9e7a; --season-strip: linear-gradient(90deg, #d84315, #1d1d1d, #ffb300, #d84315); }
+html[data-season="perahera"] { --s1: #8e44ad; --s2: #3c1361; --s-grad: linear-gradient(135deg, #8e44ad 0%, #5e1f8a 55%, #3c1361 100%); --s-acc: #d7a8ff; --season-strip: linear-gradient(90deg, #5e1f8a, #ffb300, #5e1f8a, #ffb300); }
+html[data-season="tea"] { --s1: #43a047; --s2: #1b5e20; --s-grad: linear-gradient(135deg, #43a047 0%, #2e7d32 55%, #1b5e20 100%); --s-acc: #8be38f; --season-strip: linear-gradient(90deg, #1b5e20, #7cb342, #2e7d32, #c0ca33); }
+html[data-season="vap"] { --s1: #ff9800; --s2: #b33c00; --s-grad: linear-gradient(135deg, #ff9800 0%, #e65100 55%, #b33c00 100%); --s-acc: #ffb74d; --season-strip: linear-gradient(90deg, #e65100, #ffb300, #b33c00, #ffb300); }
+html[data-season="deepavali"] { --s1: #f57c00; --s2: #ad1457; --s-grad: linear-gradient(135deg, #f57c00 0%, #d81b60 55%, #ad1457 100%); --s-acc: #ff80ab; --season-strip: linear-gradient(90deg, #d81b60, #ffb300, #ad1457, #ffb300); }
+html[data-season="christmas"] { --s1: #d32f2f; --s2: #1b5e20; --s-grad: linear-gradient(135deg, #d32f2f 0%, #b71c1c 55%, #1b5e20 100%); --s-acc: #ff8a80; --season-strip: linear-gradient(90deg, #b71c1c, #1b5e20, #ffc107, #b71c1c); }
+html.gd[data-season] body::before {
+  background:
+    radial-gradient(42vmax 34vmax at 14% 12%, color-mix(in srgb, var(--s1) 55%, transparent), transparent 68%),
+    radial-gradient(36vmax 30vmax at 88% 10%, rgba(120, 96, 78, .55), transparent 70%),
+    radial-gradient(46vmax 36vmax at 74% 92%, color-mix(in srgb, var(--s2) 60%, transparent), transparent 70%),
+    radial-gradient(30vmax 26vmax at 6% 86%, rgba(96, 74, 60, .5), transparent 72%),
+    linear-gradient(160deg, #332a25 0%, #261f1b 50%, #19140f 100%); }
+html.gd[data-season] .sh-act.primary { background: var(--s-grad); }
+html.gd[data-season] .sh-act.primary::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, .35)); pointer-events: none; }
+html.gd[data-season] .sh-act { position: relative; overflow: hidden; }
+html.gd[data-season] .sh-act > * { position: relative; z-index: 1; }
+html.gd[data-season] .sh-pick.sh-all .sh-ring-fg { stroke: var(--s-acc); }
+.season-strip { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 60; background: var(--season-strip); pointer-events: none; }
+.season-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  background: color-mix(in srgb, var(--s-acc) 16%, transparent); color: var(--s-acc); border: 1px solid color-mix(in srgb, var(--s-acc) 35%, transparent); }
+.season-chip span { font-size: 14px; }
+@media (max-width: 760px) { .season-chip b { display: none; } }
+html.gd[data-season] .login-wrap { background: transparent !important; }
+html.gd[data-season] .login-wrap > .login { position: relative; z-index: 2; }
+
+/* =====================================================================================================================
+   v225: the moving picture of the monthly theme (components/SeasonScene.tsx) — sign-in background and page watermark
+   ===================================================================================================================== */
+.season-scene { position: fixed; inset: 0; overflow: hidden; pointer-events: none; user-select: none; z-index: -1; contain: strict; }
+.season-scene.scene-login { position: absolute; z-index: 0; }
+.season-scene span { position: absolute; display: block; line-height: 1; will-change: transform, opacity; animation-iteration-count: infinite; animation-timing-function: linear; }
+.season-scene.scene-mark { opacity: .16; }
+:root[data-theme="dark"] .season-scene.scene-mark { opacity: .17; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .season-scene.scene-mark { opacity: .17; } }
+.season-scene.scene-login span { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .35)); }
+/* lanterns, sparks, lotuses: rise and sway */
+.season-scene.m-rise span { bottom: -70px; animation-name: season-rise; }
+@keyframes season-rise { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 50% { transform: translate(var(--sway), -56vh); } 92% { opacity: 1; } 100% { transform: translate(0, -118vh); opacity: 0; } }
+/* petals, leaves, snow: fall and turn */
+.season-scene.m-fall span { top: -70px; animation-name: season-fall; }
+@keyframes season-fall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 8% { opacity: 1; } 50% { transform: translate(var(--sway), 56vh) rotate(calc(var(--spin) / 2)); } 92% { opacity: 1; } 100% { transform: translate(0, 118vh) rotate(var(--spin)); opacity: 0; } }
+/* oil lamps: flicker where they stand */
+.season-scene.m-glow span { animation-name: season-glow; animation-timing-function: ease-in-out; }
+@keyframes season-glow { 0%, 100% { transform: scale(.9) translateY(0); opacity: .55; } 50% { transform: scale(1.08) translateY(-4px); opacity: 1; } }
+.season-scene.scene-login.m-glow span { filter: drop-shadow(0 0 14px rgba(255, 190, 70, .75)); }
+/* elephants of the Perahera: walk along the bottom, right to left (the way they face), with a small step */
+.season-scene.m-walk span { left: 100%; animation-name: season-walk; }
+@keyframes season-walk {
+  0% { transform: translate(0, 0); } 12.5% { transform: translate(calc((-100vw - 140px) * .125), -5px); } 25% { transform: translate(calc((-100vw - 140px) * .25), 0); }
+  37.5% { transform: translate(calc((-100vw - 140px) * .375), -5px); } 50% { transform: translate(calc((-100vw - 140px) * .5), 0); } 62.5% { transform: translate(calc((-100vw - 140px) * .625), -5px); }
+  75% { transform: translate(calc((-100vw - 140px) * .75), 0); } 87.5% { transform: translate(calc((-100vw - 140px) * .875), -5px); } 100% { transform: translate(calc(-100vw - 140px), 0); } }
+@media (prefers-reduced-motion: reduce) { .season-scene span { animation: none !important; } .season-scene.m-rise span { bottom: auto; top: calc(10% + var(--sway) * 1.2); } .season-scene.m-fall span { top: calc(12% + var(--sway) * 1.3); } .season-scene.m-walk span { left: auto; right: 10%; } }
+@media print { .season-scene { display: none !important; } }
+
+/* on the Glassy portal the blurred glass would hide a watermark behind it: it floats over the glass instead, very faint,
+   lightening only (screen) and never taking a click; dialogs stay above it */
+html.gd .season-scene.scene-mark { z-index: 5; opacity: .15; mix-blend-mode: screen; }
