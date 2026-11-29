@@ -13,7 +13,6 @@ import { fmt, fmtDate } from '@/lib/calc';
 import { keepFile } from '@/lib/files';
 import { applyMapping, detectMapping, FIELDS, guessSrc, guessSrcFromGrid, isHelpSheet, readWorkbook, usableCount, type Grid, type Mapping } from '@/lib/mapping';
 import { todayLocal } from '@/lib/smart';
-import { MAIN_URL } from '@/lib/portal';
 import type { PickRound } from '@/components/DayPickBar';
 
 export default function Page() {
@@ -165,7 +164,7 @@ function PlanUpload() {
         <div className="sp-times"><span><small>Received</small><b>{done.received}</b></span><span><small>Uploaded</small><b>{done.uploaded}</b></span></div>
         {done.recvErr && <div className="notice warn">The plan is saved, but the Received time was not: {done.recvErr}</div>}
         <ul className="sp-parts">{done.parts.map((x) => <li key={x}>{x}</li>)}</ul>
-        <p className="muted small">Next: upload the reports (ZMMBE, ZINSR, Korber, ZROLLMGT) for this Pick in the main system{MAIN_URL ? <> — <a href={`${MAIN_URL}/upload/`} target="_blank" rel="noreferrer">open Uploads ↗</a></> : ''}.</p>
+        <p className="muted small">Next: upload the reports (ZMMBE, ZINSR, Korber, ZROLLMGT) for this Pick in the main system.</p>
         <div className="sp-acts">
           <button className="btn" onClick={reset}>Upload another plan</button>
           <Link className="btn primary" href="/">Go to Home</Link>

@@ -1,9 +1,7 @@
 'use client';
-/** A page of the main MAS Automate Pick System: this portal sends you there (NEXT_PUBLIC_MAIN_URL), or back to the dashboard. */
+/** a main-system page address opened on the portal: the portal has no link to the main system — go to the portal's Home */
 import { useEffect } from 'react';
-import { MAIN_URL } from '@/lib/portal';
-
 export default function ToMain({ path }: { path: string }) {
-  useEffect(() => { location.replace(MAIN_URL ? MAIN_URL + path + location.search + location.hash : '/'); }, [path]);
-  return <p style={{ padding: 24, fontFamily: 'system-ui' }}>Opening the MAS Automate Pick System…</p>;
+  useEffect(() => { location.replace('/'); }, [path]);
+  return <main className="page"><p className="muted">This page is not part of the MAS Plan Portal. Opening Home…</p></main>;
 }

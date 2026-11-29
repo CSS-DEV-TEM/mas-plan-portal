@@ -11,7 +11,7 @@ Plan upload and dashboard for the **MAS Automate Pick System**. It is a separate
 | **Remark report** (`/report/`) | Choose the dates and a Remark, then **Download Excel**. The details by remark / plant are under a closed section. |
 | **Plant summary** (`/summary/`) | Opened from a Home card: the Plant summary in **All columns** of that Pick (`?rid=`) or of all plants of the day (`?day=`), with each Pick's Received and Upload times on top. |
 
-The reports (ZMMBE, ZINSR, ZCOMENT VIEW, Korber, ZROLLMGT), picking and the other pages are in the main system. Links to those pages open the main system.
+The reports (ZMMBE, ZINSR, ZCOMENT VIEW, Korber, ZROLLMGT), picking and the other pages are only in the main system. The portal has **no link to the main system**: a main-system page address opened on the portal goes to the portal's Home. (A `NEXT_PUBLIC_MAIN_URL` variable left in Vercel is not used any more and can be deleted.)
 
 ## Look
 
@@ -23,7 +23,6 @@ The portal uses its own **Glassy** theme (dark frosted glass over a warm backgro
 2. In Vercel, go to **Add New → Project**, import the repo, and keep Framework = Next.js.
 3. Add these **Environment Variables**:
    - `NEXT_PUBLIC_API_URL`: the Worker URL of the main system. It is the same value as in the main system's Vercel settings, with no trailing `/`.
-   - `NEXT_PUBLIC_MAIN_URL`: the main system's website address, with no trailing `/`.
 4. Deploy.
 5. Check the Worker's **ALLOWED_ORIGINS**:
    - If it is `*`, nothing more is needed.

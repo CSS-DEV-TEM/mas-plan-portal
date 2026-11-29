@@ -14,7 +14,6 @@ import { Credit, Logo } from '@/components/Brand';
 import TableFilters from '@/components/TableFilters';
 import { CommandSearch, ICON, Icon, SideNav, isOn, type NavItem } from '@/components/SideNav';
 import AskHost from '@/components/AskHost';
-import { MAIN_URL } from '@/lib/portal';
 
 interface Ctx {
   user: User;
@@ -206,7 +205,6 @@ export default function Shell({ children, admin, allowGuest }: { children: React
     { href: '/', label: 'Home', hint: 'home picks of the day dashboard' },
     ...(guest || user.role === 'viewer' ? [] : [{ href: '/plan/', label: 'Upload a plan', hint: 'upload plan format create pick' }]),
     ...(guest ? [] : [{ href: '/report/', label: 'Remark report', hint: 'remarks date range picks manual' }]),
-    ...(MAIN_URL ? [{ href: '/dispatch/', label: 'Main system ↗', hint: 'MAS Automate Pick System' }] : []),
   ];
   const here = nav.find((n) => isOn(n.href, path))?.label ?? (path.startsWith('/summary') ? 'Plant summary' : '');
   const liveText = state === 'live' ? 'Live' : state === 'connecting' ? 'Connecting…' : 'Updates on activity';
