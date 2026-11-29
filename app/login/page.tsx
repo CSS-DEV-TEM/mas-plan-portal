@@ -36,7 +36,7 @@ export default function LoginPage() {
     e.preventDefault();
     setErr(''); setBusy(true);
     try {
-      const r = await api<{ token: string; user: User; expires: number }>('/api/auth/login', { method: 'POST', body: { username, password, ...(maint && mpw ? { maint_pw: mpw } : {}) } });
+      const r = await api<{ token: string; user: User; expires: number }>('/api/auth/login', { method: 'POST', body: { username, password, app: 'portal', ...(maint && mpw ? { maint_pw: mpw } : {}) } });
       const ds = userDivs(r.user);
       if (!ds.includes(div)) {
         // no access to the chosen system: the user's own system opens, or the sign-in stops when there is a choice to make
