@@ -27,9 +27,9 @@ The portal uses its own **Glassy** theme (dark frosted glass over a warm backgro
 5. Check the Worker's **ALLOWED_ORIGINS**:
    - If it is `*`, nothing more is needed.
    - If it lists sites, add this portal's address, for example `https://mas-plan-portal.vercel.app`, in Cloudflare → Worker → Settings → Variables.
-6. Give **Portal access** in the main system: **Settings → Users & roles → Portal** (tick it per user). Only those users (and every Admin) can sign in here. Users and roles are made and changed **only in the main system**; when the tick is taken away, an open Portal session stops within a minute. Viewers can only see the dashboard and the report.
+6. Give **Portal access** in the main system: **Settings → Users & roles → Portal** (tick it per user). Only those users (and every Admin) can sign in here. Users and roles are made and changed **only in the main system**; when the tick is taken away, an open Portal session stops within a minute. On the Portal every signed-in user sees **all plans** (Dashboard, Plant summary, Remark report — read only); in the main system a User (own plan) still sees only their own. Viewers cannot upload.
 
-The Worker must be **API 146 or newer** (Portal access).
+The Worker must be **API 147 or newer** (Portal access, all plans on the Portal).
 
 ## Notes
 
