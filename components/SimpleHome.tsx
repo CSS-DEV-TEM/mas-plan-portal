@@ -4,7 +4,7 @@
  * picked, balance and a progress bar) and the two main jobs as big buttons. Read only.
  * Picked / balance come from the Remark report API (the same figures as the report); lines, Pick ID and JOB ID from /api/rounds.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useShell } from '@/components/Shell';
 import { api } from '@/lib/api';
@@ -12,6 +12,7 @@ import { fmt, fmtDate } from '@/lib/calc';
 import { todayLocal } from '@/lib/smart';
 import { fmtTime } from '@/lib/summary';
 import type { PickRound } from '@/components/DayPickBar';
+import Dashboard from '@/components/Dashboard';
 
 interface RLine { pick: string; qty: number; picked: number; balance: number }
 interface Prog { lines: number; qty: number; picked: number; balance: number; done: number }
@@ -20,7 +21,30 @@ const addDays = (d: string, n: number) => { const t = new Date(d + 'T00:00:00');
 const dayName = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 export default function SimpleHome() {
-  const { user } = useShell();
+  const { user, subscribe, toast } = useShell();
+  // ⬇ Image: the "Picks of the day" card (key figures and the Pick cards) saved as a PNG picture
+  const shot = useRef<HTMLElement>(null);
+  const [snap, setSnap] = useState(false);
+  const savePng = async () => {
+    if (!shot.current) return;
+    setSnap(true);
+    try {
+      const { toPng } = await import('html-to-image');
+      const el = shot.current;
+      el.classList.add('sh-shot');
+      const url = await toPng(el, {
+        pixelRatio: 2, cacheBust: true, backgroundColor: getComputedStyle(document.body).backgroundColor || '#241d19',
+        // not in the picture: the day buttons (the date is in the title) and the faint moving motifs
+        filter: (n) => !(n instanceof HTMLElement && (n.classList.contains('sh-daynav') || n.classList.contains('season-scene') || n.classList.contains('sh-more'))),
+      });
+      el.classList.remove('sh-shot');
+      const a = document.createElement('a'); a.href = url; a.download = `Picks_of_the_day_${day}.png`; a.click();
+      toast(`Picks_of_the_day_${day}.png saved`);
+    } catch (e) { shot.current?.classList.remove('sh-shot'); toast(e instanceof Error ? `Could not make the picture: ${e.message}` : 'Could not make the picture.'); }
+    finally { setSnap(false); }
+  };
+  /** goes up when the plan changes in the main system (upload, delete): the cards are read again */
+  const [ver, setVer] = useState(0);
   const canUpload = user.role !== 'viewer';
   const [day, setDay] = useState(todayLocal());
   const [rounds, setRounds] = useState<PickRound[] | null>(null);
@@ -43,11 +67,20 @@ export default function SimpleHome() {
         p.lines++; p.qty += Number(l.qty) || 0; p.picked += Number(l.picked) || 0; p.balance += Number(l.balance) || 0; if (Number(l.balance) <= 1e-9) p.done++;
         m.set(l.pick, p);
       }
-      setRounds(r.rounds); setProg(m);
+      setRounds(r.rounds.filter((x) => Number(x.lines) > 0)); setProg(m); setVer((v) => v + 1);
     } catch (e) { setErr(e instanceof Error ? e.message : 'Could not load.'); setRounds([]); }
     finally { setBusy(false); }
   }, [day]);
   useEffect(() => { void load(); }, [load]);
+  // live: a plan uploaded or deleted in the main system (or here) shows at once; and again when the tab comes back
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const later = () => { clearTimeout(t); t = setTimeout(() => { void load(); }, 800); };
+    const off = subscribe((m) => { if (m.type === 'data') later(); });
+    const vis = () => { if (document.visibilityState === 'visible') later(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { off(); clearTimeout(t); document.removeEventListener('visibilitychange', vis); };
+  }, [subscribe, load]);
 
   const tot = useMemo(() => {
     const t = { picks: rounds?.length ?? 0, lines: 0, qty: 0, picked: 0, balance: 0 };
@@ -77,7 +110,7 @@ export default function SimpleHome() {
         </Link>
       </div>
 
-      <section className="card" aria-labelledby="sh-day">
+      <section className="card" aria-labelledby="sh-day" ref={shot}>
         <div className="sh-dayhead">
           <h2 id="sh-day">Picks of the day</h2>
           <div className="sh-daynav">
@@ -86,6 +119,7 @@ export default function SimpleHome() {
             <button className="btn sm" onClick={() => setDay(addDays(day, 1))} aria-label="Next day">▶</button>
             {day !== today && <button className="btn sm" onClick={() => setDay(today)}>Today</button>}
             <button className="btn sm" onClick={() => void load()} disabled={busy} aria-busy={busy || undefined}>{busy ? '…' : '↻'}</button>
+            <button className="btn sm primary" onClick={() => void savePng()} disabled={!rounds?.length || !!snap} aria-busy={snap || undefined} title="Download Picks of the day as a picture (PNG)">{snap ? 'Saving…' : '⬇ Image'}</button>
           </div>
         </div>
         <p className="muted small" style={{ marginTop: 0 }}>{dayName(day)}</p>
@@ -97,13 +131,8 @@ export default function SimpleHome() {
             {canUpload && <Link href="/plan/" className="btn primary">Upload a plan</Link>}
           </div>
         ) : <>
-          <div className="sh-total">
-            <span><small>Picks</small><b>{fmt(tot.picks)}</b></span>
-            <span><small>Lines</small><b>{fmt(tot.lines)}</b></span>
-            <span><small>Plan QTY</small><b>{fmt(tot.qty, 2)}</b></span>
-            <span><small>Picked</small><b>{fmt(tot.picked, 2)}</b></span>
-            <span><small>Balance</small><b>{fmt(tot.balance, 2)}</b></span>
-          </div>
+          {/* the day's key figures — the same 16 cards as the main system's Day plan */}
+          <Dashboard key={`${day}|${ver}`} planType="day" focus={{ day, round: null, only: 'kpis' }} />
           <div className="sh-picks">
             {(() => {
               // the whole day: every plant and Pick together — opens the Plant summary of the day
@@ -116,10 +145,10 @@ export default function SimpleHome() {
                     <span className={`pill ${st === 'done' ? 'ok' : st === 'part' ? 'warn' : ''}`}>{st === 'done' ? 'Done' : st === 'part' ? 'Picking' : 'Not picked'}</span>
                   </header>
                   <div className="sh-ids"><span>{fmt(plantsN)} plant{plantsN === 1 ? '' : 's'} · {fmt(tot.picks)} Pick{tot.picks === 1 ? '' : 's'}</span></div>
-                  <div className="sh-ring" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc} aria-label="Picked">
+                  <div className="sh-ring" style={{ margin: '4px auto 2px' }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc} aria-label="Picked">
                     <svg viewBox="0 0 100 100" aria-hidden>
-                      <circle cx="50" cy="50" r="40" className="sh-ring-bg" />
-                      {pc > 0 && <circle cx="50" cy="50" r="40" className="sh-ring-fg" pathLength={100} strokeDasharray={`${pc} 100`} transform="rotate(-90 50 50)" />}
+                      <circle cx="50" cy="50" r="40" className="sh-ring-bg" fill="none" stroke="rgba(255,255,255,.16)" strokeWidth={9} />
+                      {pc > 0 && <circle cx="50" cy="50" r="40" className="sh-ring-fg" fill="none" stroke="#fff6c8" strokeWidth={9} strokeLinecap="round" pathLength={100} strokeDasharray={`${pc} 100`} transform="rotate(-90 50 50)" />}
                     </svg>
                     <span><b>{pc}%</b><small>picked</small></span>
                   </div>
@@ -144,10 +173,10 @@ export default function SimpleHome() {
                     <span className={`pill ${state === 'done' ? 'ok' : state === 'part' ? 'warn' : ''}`}>{state === 'done' ? 'Done' : state === 'part' ? 'Picking' : 'Not picked'}</span>
                   </header>
                   <div className="sh-ids">{r.pick_uid ? <span className="mono">{r.pick_uid}</span> : null}{r.job_id ? <span>JOB {r.job_id}</span> : null}</div>
-                  <div className="sh-ring" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc} aria-label="Picked">
+                  <div className="sh-ring" style={{ margin: '4px auto 2px' }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc} aria-label="Picked">
                     <svg viewBox="0 0 100 100" aria-hidden>
-                      <circle cx="50" cy="50" r="40" className="sh-ring-bg" />
-                      {pc > 0 && <circle cx="50" cy="50" r="40" className="sh-ring-fg" pathLength={100} strokeDasharray={`${pc} 100`} transform="rotate(-90 50 50)" />}
+                      <circle cx="50" cy="50" r="40" className="sh-ring-bg" fill="none" stroke="rgba(255,255,255,.16)" strokeWidth={9} />
+                      {pc > 0 && <circle cx="50" cy="50" r="40" className="sh-ring-fg" fill="none" stroke="#fff6c8" strokeWidth={9} strokeLinecap="round" pathLength={100} strokeDasharray={`${pc} 100`} transform="rotate(-90 50 50)" />}
                     </svg>
                     <span><b>{pc}%</b><small>picked</small></span>
                   </div>
@@ -164,6 +193,7 @@ export default function SimpleHome() {
           </div>
         </>}
       </section>
+
     </main>
   );
 }

@@ -2545,3 +2545,14 @@ html.gd[data-season] .login-wrap > .login { position: relative; z-index: 2; }
 /* on the Glassy portal the blurred glass would hide a watermark behind it: it floats over the glass instead, very faint,
    lightening only (screen) and never taking a click; dialogs stay above it */
 html.gd .season-scene.scene-mark { z-index: 5; opacity: .15; mix-blend-mode: screen; }
+/* the key figure cards on Home and on the Plant summary page */
+.sh-kpis { margin-top: 18px; }
+.sh-kpis h2 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; font-size: 1.1rem; }
+.sh-kpis h2 small { font-weight: 400; font-size: 13px; }
+.ps-kpis-home .kpis, .ps-focus .kpis { margin: 0 0 16px; }
+html.gd .kpis .kpi { background: rgba(255, 245, 235, .07) !important; border: 1px solid var(--glass-rim) !important; border-radius: 20px; }
+html.gd .kpis .kpi .k { color: var(--ink-2); }
+html.gd .kpis .kpi.kpi-btn:not(:disabled):hover { border-color: rgba(255, 245, 235, .35) !important; }
+/* the picture of Picks of the day: solid (no see-through glass), a little stamp at the bottom */
+.sh-shot { background: #2e2622 !important; }
+.sh-shot::after { content: "MAS Plan Portal · Picks of the day"; display: block; margin-top: 14px; font-size: 11px; color: rgba(246, 241, 236, .5); text-align: right; }

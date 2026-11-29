@@ -141,6 +141,11 @@ function PlanUpload() {
         }
       }
       await keepFile(file, ['plan'], rid);
+      // the main system's bell: one notice per Pick the plan went to (a Worker older than API 145 has none — no harm)
+      for (const to of Array.from(groups.keys())) {
+        try { await api('/api/notify', { method: 'POST', body: { kind: 'portal-plan', rid: to, uid: to === rid ? uid : null, job: job.trim(), received, file: file?.name ?? '' } }); }
+        catch { /* the plan is saved; the notice is only a convenience */ }
+      }
       setDone({ rid, uid, job: job.trim(), parts, received, uploaded: to12(nowHM()), recvErr });
       toast(`Plan saved${uid ? ` · Pick ID ${uid}` : ''}`);
       setFile(null); setSheets([]); setPreview(null); setJob('');

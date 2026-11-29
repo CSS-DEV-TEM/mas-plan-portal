@@ -113,7 +113,7 @@ export default function Shell({ children, admin, allowGuest }: { children: React
   }, []);
   useEffect(() => {
     if (!user || guest) return;
-    api<{ version?: number; season?: boolean }>('/api/health').then((h) => { setApiV(h.version ?? null); if (typeof h.season === 'boolean') applySeason(h.season); setOldApi((h.version ?? 0) < NEEDS_API ? h.version ?? 0 : null); }).catch(() => {});
+    api<{ version?: number; season?: boolean; seasonPick?: string }>('/api/health').then((h) => { setApiV(h.version ?? null); if (typeof h.season === 'boolean') applySeason(h.season, undefined, h.seasonPick); setOldApi((h.version ?? 0) < NEEDS_API ? h.version ?? 0 : null); }).catch(() => {});
   }, [user, guest]);
 
   // admins and viewers choose whose plan / picks they look at; editors only ever see their own
