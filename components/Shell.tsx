@@ -186,7 +186,34 @@ export default function Shell({ children, admin, allowGuest }: { children: React
   const [level, setLevelS] = useState<Level>('normal');
   const [pct, setPctS] = useState<number | null>(null);
   useEffect(() => onBudget(() => { setLevelS(getLevel()); setPctS(getPct()); }), []);
+  // portal-13: Sending Confirmations not opened yet (the menu shows how many) — counted again on a live message
+  const [sendNew, setSendNew] = useState(0);
+  const countSending = useCallback(async () => {
+    if (!getSession()) return;
+    try {
+      const d = new Date(); d.setDate(d.getDate() - 60);
+      const r = await api<{ items: { id: number }[] }>(`/api/sending?from=${d.toISOString().slice(0, 10)}`);
+      let seen = 0; try { seen = Number(localStorage.getItem('mas-sending-seen') || 0); } catch { /* */ }
+      setSendNew(r.items.filter((x) => x.id > seen).length);
+    } catch { /* an older Worker: no count */ }
+  }, []);
+  useEffect(() => {
+    if (!user || guest) return;
+    void countSending();
+    const f = () => void countSending();
+    window.addEventListener('mas-sending-seen', f); window.addEventListener('storage', f);
+    return () => { window.removeEventListener('mas-sending-seen', f); window.removeEventListener('storage', f); };
+  }, [user, guest, countSending]);
   const { state, online } = useLive((m) => {
+    if (m.type === 'sending') {
+      void countSending();
+      if (!m.removed && m.by !== getSession()?.user.username) {
+        const d = String(m.day || '');
+        const text = `New Sending Confirmation — ${m.name || m.plant} · ${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}: ${m.title || ''}`;
+        toast(text);
+        try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.visibilityState !== 'visible') new Notification('MAS Plan Portal', { body: text }); } catch { /* */ }
+      }
+    }
     if (m.type === 'data' && (document.visibilityState === 'hidden' || gatherMs() > 0)) {
       // one reload for all of them: the messages are merged (their weeks / items), the page reloads everything anyway
       held.current = held.current ? { ...m, weeks: Array.from(new Set([...((held.current.weeks as string[]) || []), ...((m.weeks as string[]) || [])])) } : m;
@@ -215,6 +242,7 @@ export default function Shell({ children, admin, allowGuest }: { children: React
     { href: '/', label: 'Home', hint: 'home picks of the day dashboard' },
     ...(guest || user.role === 'viewer' ? [] : [{ href: '/plan/', label: 'Upload a plan', hint: 'upload plan format create pick' }]),
     ...(guest ? [] : [{ href: '/report/', label: 'Remark report', hint: 'remarks date range picks manual' }]),
+    ...(guest ? [] : [{ href: '/sending/', label: sendNew ? `Sending Confirmation (${sendNew} new)` : 'Sending Confirmation', hint: 'sending conformation mail msg plant date download' }]),
   ];
   const here = nav.find((n) => isOn(n.href, path))?.label ?? (path.startsWith('/summary') ? 'Plant summary' : '');
   const liveText = state === 'live' ? 'Live' : state === 'connecting' ? 'Connecting…' : 'Updates on activity';
